@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THUISHAVEN · van hutje naar villa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#12233f;--teal:#1f9aa0;--coral:#FF8A65;--paper:#fbf6ee;--ink:#1d2a3a;--line:#e4dccd;--mut:#6b7684;--disp:'Bricolage Grotesque',system-ui,sans-serif;--body:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:var(--body);color:var(--ink);background:var(--navy);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-align:left}
+button:disabled{cursor:default}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+#app{display:grid;grid-template-rows:46vh 1fr;height:100vh;height:100dvh}
+#stage{position:relative;overflow:hidden;background:#0e1a33}
+#gl{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.nogl{position:absolute;inset:auto 16px 16px;color:#fff;background:rgba(0,0,0,.5);padding:10px;border-radius:10px}
+#ui.weg,#start.weg{opacity:0;pointer-events:none}
+#ui{transition:opacity .8s}
+#hud{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}
+#hud .m,#hud .r{background:rgba(18,35,63,.82);color:#fff;border-radius:999px;padding:5px 11px;display:flex;align-items:center;gap:7px;font-weight:700;font-size:13px;backdrop-filter:blur(6px)}
+#hud .bar{width:70px;height:8px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}
+#hud .bar i{display:block;height:100%;background:var(--coral);border-radius:9px;transition:width .8s}
+#hud .bar.f i{background:#4fd0c8}
+#hud .r{gap:12px;margin-left:auto}
+#tdd{color:#ffd35a;letter-spacing:1px}#tdd i{font-style:normal;opacity:.25}
+#doel{position:absolute;left:8px;bottom:8px;right:120px;background:rgba(251,246,238,.93);border-radius:12px;padding:7px 11px;font-size:13px;line-height:1.3;pointer-events:none}
+#doel b{color:var(--teal)}
+#kijk{position:absolute;right:8px;bottom:8px;background:var(--navy);color:#fff;border-radius:12px;padding:9px 12px;font-weight:700;font-size:13px}
+#flits{position:absolute;left:50%;top:38%;transform:translate(-50%,0);font:800 26px var(--disp);color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.5);opacity:0;pointer-events:none}
+#flits.on{animation:fl 1.3s ease-out}
+@keyframes fl{0%{opacity:0;transform:translate(-50%,14px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
+#bub{position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50% 50% 50% 6px;background:#fff;display:none;font-size:19px;line-height:36px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.25);pointer-events:none}
+#stage::before,#stage::after{content:'';position:absolute;left:0;right:0;height:0;background:#070d1a;transition:height .6s;z-index:3;pointer-events:none}
+#stage::before{top:0}#stage::after{bottom:0}
+#stage.cine::before,#stage.cine::after{height:13%}
+#stage.cine #doel,#stage.cine #kijk{opacity:0}#doel,#kijk{transition:opacity .4s}
+#banner{position:absolute;left:0;right:0;top:42%;text-align:center;color:#fff;opacity:0;transform:translateY(12px);transition:.6s;z-index:4;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.6);padding:0 16px}
+#stage.cine #banner{opacity:1;transform:none}
+#banner b{display:block;font:800 clamp(22px,4.2vw,40px) var(--disp);letter-spacing:-.01em}
+#banner span{font-size:15px;opacity:.92}
+#panel{background:var(--paper);overflow-y:auto;padding:12px 12px 28px;border-top:3px solid var(--coral)}
+#start{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(180deg,rgba(7,13,26,.15) 30%,rgba(7,13,26,.9));transition:opacity 1s;color:#fff;padding:20px}
+#start section{max-width:760px;width:100%;text-align:center;padding-bottom:3vh}
+#start h1{font:800 clamp(44px,10vw,92px)/.95 var(--disp);letter-spacing:-.03em}
+#start h1 small{display:block;font:600 clamp(15px,2.4vw,20px) var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--coral);margin-bottom:10px}
+#start p{margin:14px auto 0;max-width:560px;line-height:1.5;font-size:16px;opacity:.95}
+#start .how{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;font-size:14px}
+#start .how span{background:rgba(255,255,255,.13);border-radius:999px;padding:6px 12px}
+.cta{display:inline-block;margin:20px 6px 0;background:var(--coral);color:var(--navy);font:800 18px var(--disp);padding:14px 30px;border-radius:999px;text-align:center}
+.cta.alt{background:rgba(255,255,255,.16);color:#fff}
+#chars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+#chars button{background:rgba(251,246,238,.97);color:var(--ink);border-radius:16px;padding:14px 12px;display:flex;flex-direction:column;gap:5px;align-items:center;text-align:center;transition:transform .2s}
+#chars button:hover{transform:translateY(-4px)}
+#chars .av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px}
+#chars b{font:800 19px var(--disp)}#chars em{font-style:normal;font-weight:700;color:var(--teal);font-size:14px}#chars small{font-size:12.5px;color:var(--mut);line-height:1.35}
+#spots button{position:absolute;left:0;top:0;width:34px;height:34px;padding:0;border-radius:50%;background:rgba(251,246,238,.96);border:2.5px solid var(--coral);font-size:16px;text-align:center;line-height:1;box-shadow:0 3px 10px rgba(0,0,0,.3);animation:sp 1.8s infinite;display:none}
+#spots button.wacht{border-color:#c9bfae;animation:none;opacity:.85}
+#spots button:hover{background:#fff;border-color:var(--teal)}
+@keyframes sp{50%{box-shadow:0 0 0 7px rgba(255,138,101,.3),0 3px 10px rgba(0,0,0,.3)}}
+#stage.cine #spots,#stage.cine #nieuw{opacity:0}
+#nieuw{position:absolute;left:0;top:0;display:none;pointer-events:none;white-space:nowrap}
+#nieuw{background:var(--coral);color:var(--navy);font:800 14px var(--disp);padding:6px 12px;border-radius:999px;margin:-14px 0 0 0;box-shadow:0 3px 12px rgba(0,0,0,.3)}
+#nieuw{translate:-50% 0}
+#bub.tekst{width:auto;height:auto;max-width:230px;border-radius:14px 14px 14px 4px;font-size:13.5px;line-height:1.35;padding:8px 11px;text-align:left;font-weight:600}
+.uitleg{text-align:left;max-width:520px;margin:14px auto 0;padding-left:22px;display:flex;flex-direction:column;gap:7px;font-size:15px;line-height:1.4}
+#wie{font-size:17px!important}.drw{color:#ffd35a;font-weight:700;font-size:15px}#wie b{color:var(--coral)}
+.lnk{color:var(--teal);font-weight:700;text-decoration:underline;margin-left:8px}
+.bg button.vast{outline:2px solid var(--teal);outline-offset:-2px}
+/* paneel */
+h2{font:800 22px var(--disp);margin:6px 0 8px}h3{font:800 17px/1.3 var(--disp);margin-bottom:6px}
+.sig{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;background:#fff3e9;border:1.5px solid var(--coral);border-radius:12px;padding:9px 12px;margin-bottom:8px;font-size:14px}
+.sig b{white-space:nowrap;color:#c2512c}
+.kop{position:sticky;top:-12px;z-index:3;background:var(--paper);margin:-12px -12px 8px;padding:12px 12px 8px;box-shadow:0 6px 10px -8px rgba(18,35,63,.25)}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.acts button{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:7px 8px;font-weight:700;font-size:13px;line-height:1.2}
+.acts small{display:block;font-weight:600;color:var(--mut);font-size:11.5px;margin-top:2px;white-space:nowrap}
+.acts button:disabled{opacity:.45}
+.acts .puls{background:var(--navy);color:#fff;border-color:var(--navy);animation:pu 1.6s infinite}.acts .puls small{color:#c9d3e2}
+@keyframes pu{50%{box-shadow:0 0 0 5px rgba(255,138,101,.45)}}
+.tabs{display:flex;gap:4px}
+.tabs button{flex:1 1 auto;white-space:nowrap;text-align:center;padding:7px 6px;border-radius:999px;font-weight:700;font-size:13px;border:2px solid var(--tc);color:var(--tc);background:color-mix(in srgb,var(--tc) 9%,#fff)}
+.tabs .on{background:var(--tc);color:#fff}
+.t-f,.c-f{--tc:#1a8a8f}.t-m,.c-m{--tc:#d9573b}.t-a,.c-a{--tc:#3a62a8}.t-b,.c-b{--tc:#3c8a4f}
+.card{border-left:5px solid var(--tc)!important}
+.star{font-size:11.5px;font-weight:800;color:#b7791f;background:#fff4d6;border-radius:6px;padding:2px 6px;align-self:flex-start}
+.card.isdroom{box-shadow:0 0 0 2px #f2b632}
+.drm{background:#fff4d6;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-weight:800;color:#9a6512}.drm span{display:block;font-weight:600;color:var(--ink);font-size:13.5px;margin-top:2px}
+.bel{background:#e6f3e8;border-radius:9px;padding:7px 10px;font-size:13.5px;color:#2d6b3b;font-weight:600}
+.sig.droom{background:#fff8e6;border-color:#f2b632}.sig.droom b{color:#9a6512}
+.droomok{border-left-color:#f2b632}
+.rood{color:#c2412c}
+.tag.rood{background:#d9412c;color:#fff}
+.alarm{text-align:center;background:#fff;border:3px solid #d9412c;border-radius:18px;padding:18px 14px;animation:al 1.4s infinite}
+.alarm .ai{font-size:54px;line-height:1.1;animation:tril .5s infinite}
+@keyframes al{50%{box-shadow:0 0 0 7px rgba(217,65,44,.18)}}
+@keyframes tril{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+#alarm{position:absolute;inset:0;z-index:5;display:none;place-items:center;align-content:center;text-align:center;color:#fff;pointer-events:none;background:radial-gradient(ellipse at center,rgba(217,65,44,0) 40%,rgba(217,65,44,.55));text-shadow:0 2px 14px rgba(0,0,0,.6)}
+#alarm.on{display:grid;animation:alIn 3.6s forwards}
+#alarm .ai{font-size:clamp(56px,11vw,110px);line-height:1;animation:tril .45s infinite}
+#alarm b{display:block;font:800 clamp(26px,5vw,48px) var(--disp)}#alarm span{font-size:17px;font-weight:700}
+@keyframes alIn{0%{opacity:0;transform:scale(1.2)}10%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+.lnk.blok{display:block;margin:8px 0 0;padding:0;text-align:left}
+.tut{position:relative;z-index:4;animation:tutp 1.1s infinite!important;outline:3px solid var(--coral)!important;outline-offset:2px}
+@keyframes tutp{0%,100%{transform:scale(1)}50%{transform:scale(1.06);box-shadow:0 0 0 8px rgba(255,138,101,.35)}}
+#coach{position:fixed;z-index:20;pointer-events:none;display:none;max-width:290px;background:var(--navy);color:#fff;border-radius:14px;padding:11px 13px 9px;box-shadow:0 10px 26px rgba(0,0,0,.35);font-size:14.5px;line-height:1.4;--px:50%}
+#coach p{margin:0 0 6px}
+#coach .rij{display:flex;justify-content:space-between;font-size:12px;color:#b9c6da}
+#coach button{pointer-events:auto;color:#ffc3ad;text-decoration:underline;font-size:12px}
+#coach::after{content:'';position:absolute;left:var(--px);width:14px;height:14px;background:var(--navy);transform:translateX(-50%) rotate(45deg);display:none}
+#coach.boven::after{display:block;bottom:-7px}#coach.onder::after{display:block;top:-7px}
+#coach.wiebel{animation:sk .4s}
+#tpijl{position:fixed;left:0;top:0;z-index:15;display:none;font-size:30px;color:var(--coral);pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:3px;position:relative;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(18,35,63,.1)}
+.card.ja{border-color:var(--teal);box-shadow:inset 0 -3px 0 var(--teal)}
+.card.eis{background:#f4efe5}.card.eis .ic{filter:grayscale(.8);opacity:.7}
+.card .ic{font-size:26px;line-height:1}.card .nm{font:800 15px var(--disp)}
+.pips{display:flex;gap:3px;margin:2px 0}.pips i{flex:1;max-width:22px;height:5px;border-radius:5px;background:#e6decf}.pips i.on{background:var(--coral)}
+.nx{font-size:12.5px;color:var(--mut);line-height:1.3;min-height:2.6em}.nx.klaar{color:var(--teal);font-weight:700}
+.ks{display:flex;flex-wrap:wrap;gap:4px;font-size:11.5px;font-weight:700}.k{background:#f1eadc;border-radius:6px;padding:2px 6px;color:#b98a17}.k:first-child,.k:nth-child(2){color:var(--ink)}
+.ks.big{font-size:14px;margin:10px 0}.ks.big .k{padding:4px 9px}
+.w{border-radius:6px;padding:4px 9px;font-weight:700}.w.m{background:#ffe6dc;color:#c2512c}.w.f{background:#d9f3f1;color:#12777b}.w.a{background:#e8ecf3;color:var(--navy)}
+.lock{font-size:11.5px;font-weight:700;color:#8a7a5e}
+.foot{margin-top:16px;font-size:12.5px;color:var(--mut);text-align:center}.foot button{text-decoration:underline;color:var(--mut);padding:4px}
+.back{font-weight:700;color:var(--teal);padding:4px 0;font-size:14px}
+.lad{list-style:none;padding:0;display:flex;flex-direction:column;gap:3px;margin-bottom:10px;font-size:13.5px;color:var(--mut)}
+.lad li{padding-left:22px;position:relative}.lad li::before{content:'○';position:absolute;left:2px}
+.lad .done{color:var(--ink)}.lad .done::before{content:'✓';color:var(--teal);font-weight:800}.lad .cur{color:var(--ink);font-weight:700}.lad .cur::before{content:'▸';color:var(--coral)}
+.box,.tk{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px}
+.box p,.lead{line-height:1.5;font-size:15px}
+.eis{display:flex;flex-direction:column;gap:5px;margin:4px 0 10px;font-size:13.5px}.eis b{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.eis button{padding:7px 10px;border-radius:9px;font-weight:600}.eis .ok{background:#e3f5f3;color:#12777b}.eis .no{background:#fff3e9;color:#c2512c;border:1px dashed var(--coral)}
+.hint{font-size:13.5px;color:var(--mut);margin:8px 0;line-height:1.4}
+.go{display:block;width:100%;text-align:center;background:var(--coral);color:var(--navy);font:800 17px var(--disp);padding:13px;border-radius:12px;margin-top:10px}
+.go:disabled{background:#e6decf;color:#9b917f}
+.tag{display:inline-block;font-size:12px;font-weight:700;background:var(--navy);color:#fff;border-radius:999px;padding:3px 10px;margin-bottom:8px}
+.opts{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.opts button,.pair button{background:var(--paper);border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;font-weight:600;font-size:14.5px;line-height:1.35}
+.opts button:hover:not(:disabled),.pair button:hover:not(:disabled){border-color:var(--teal)}
+.opts .mis{opacity:.75;border-style:dashed}.opts small{display:block;font-weight:400;color:#c2512c;margin-top:4px}
+.shake{animation:sk .4s;border-color:var(--coral)!important}@keyframes sk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.vdone{padding-left:22px;font-size:14px;color:#12777b;font-weight:600;line-height:1.6}
+.pair{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:8px}.pair>div{display:flex;flex-direction:column;gap:6px}
+.pair button{font-size:13.5px;padding:9px 10px}.pair .sel{border-color:var(--navy);background:#e8ecf3}.pair .ok{background:#e3f5f3;border-color:#9fd9d5;color:#12777b}
+.bw{display:grid;grid-template-columns:auto minmax(0,300px) auto;gap:6px;justify-content:center;align-items:stretch;margin-top:8px}
+.ends{display:grid;font-size:11.5px;font-weight:700;color:var(--mut);align-items:center;max-width:84px}
+.bg{display:grid;gap:3px;background:#dfe6ea;padding:3px;border-radius:10px}
+.bg button{aspect-ratio:1;background:#fff;border-radius:6px;display:block;padding:0}
+.bg button.aan{background:color-mix(in srgb,var(--c) 14%,#fff)}
+.bg span{display:block;transition:transform .2s}.bg svg{display:block;width:100%}
+.grp{display:grid;gap:6px;margin:8px 0}.g{display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:center;font-size:13px}
+.g .bar{height:12px;border-radius:8px;background:#e9e3d6;overflow:hidden}.g .bar i{display:block;height:100%;background:var(--teal);transition:width .3s}
+.g.over .bar i{background:#e0533a}.g.over span{color:#c2512c;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;font-weight:700;font-size:13.5px}
+.chips small{font-weight:600;color:var(--mut)}.chips em{font-style:normal;display:block;font-size:11.5px;color:var(--teal)}
+.res{text-align:center;padding:8px 4px}.res .lead{max-width:460px;margin:0 auto}
+.stamp{display:inline-block;font:800 15px var(--disp);background:var(--teal);color:#fff;border-radius:999px;padding:6px 16px;margin-bottom:6px;animation:pop .5s}
+.stamp.n{background:var(--navy)}@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.12)}}
+.vraag{background:#fff;border-left:4px solid var(--coral);border-radius:10px;padding:10px 12px;margin:10px auto 0;max-width:460px;text-align:left;font-size:14.5px;line-height:1.45}
+.vraag b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#c2512c}
+.sum{list-style:none;padding:0;max-width:460px;margin:8px auto;text-align:left;display:flex;flex-direction:column;gap:6px;font-size:14.5px}.sum li{background:#fff;border-radius:10px;padding:8px 11px}
+#app.intro{grid-template-rows:1fr 0}#app.intro #panel{display:none}
+@media(min-width:900px){#app{grid-template-rows:1fr;grid-template-columns:1fr 440px}#app.intro{grid-template-columns:1fr 0}#panel{border-top:0;border-left:3px solid var(--coral)}}
+@media(max-width:899px){#app.taak{grid-template-rows:30vh 1fr}}
+@media(max-width:620px){#chars{grid-template-columns:repeat(2,1fr)}#chars small{display:none}#hud .bar{width:44px}#start{align-items:center}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app" class="intro">
+  <div id="stage">
+    <canvas id="gl" aria-label="3D-beeld van je huis en de buurt"></canvas>
+    <div id="ui" class="weg">
+      <div id="hud">
+        <div class="m" title="Mentale gezondheid"><span>♥</span><div class="bar"><i id="bm"></i></div><b id="tm">0%</b></div>
+        <div class="m" title="Fysieke gezondheid: levensverwachting"><span>✚</span><div class="bar f"><i id="bf"></i></div><b id="tf">55 jaar</b></div>
+        <div class="r"><span id="tg">€ 60</span><span id="tmat">🧱 8</span><span id="tdd"></span><span id="tdag">Dag 1</span></div>
+      </div>
+      <div id="doel"></div>
+      <button id="kijk">👁 Kijk binnen</button>
+      <div id="flits"></div>
+      <div id="bub"></div>
+      <div id="alarm"></div>
+      <div id="nieuw"></div>
+    </div>
+    <div id="banner"></div>
+    <div id="start">
+      <section id="s1">
+        <h1><small>Na de storm</small>THUISHAVEN</h1>
+        <p>Een hutje aan de rand van het dorp. Bouw het stap voor stap uit tot een plek waar je bewoner zich veilig, gezond en thuis voelt.</p>
+        <div class="how"><span>♥ mentaal gezond</span><span>✚ fysiek gezond</span><span>🔗 techniek die op elkaar aansluit</span></div>
+        <button class="cta" id="begin">Begin</button><button class="cta alt" id="verder" hidden>Verder spelen</button>
+      </section>
+      <section id="s3" hidden>
+        <h2 style="color:#fff;font-size:28px">Zo werkt het</h2>
+        <p id="wie"></p>
+        <ol class="uitleg">
+          <li><b>Bouw stap voor stap</b> van hutje naar villa. Elke klus is een korte puzzel.</li>
+          <li><b>♥ en ✚ groeien.</b> Elke upgrade maakt je bewoner mentaal of fysiek gezonder.</li>
+          <li><b>🔗 Techniek hangt samen.</b> Licht vraagt een meterkast, wifi vraagt internet.</li>
+          <li><b>Op dag 1 wijst een pijl je de weg.</b></li>
+        </ol>
+        <button class="cta" id="go">Start</button>
+      </section>
+      <section id="s2" hidden>
+        <h2 style="color:#fff;font-size:28px">Wie komt hier wonen?</h2>
+        <div id="chars"></div>
+      </section>
+    </div>
+  </div>
+  <div id="panel"></div>
+<div id="coach"><p></p><div class="rij"><span id="tstap"></span><button id="tskip">Uitleg overslaan</button></div></div>
+<div id="tpijl">▼</div>
+</div>
+<script>
+"use strict";
+
+/* ---------- mini 3D-engine (WebGL, zonder bibliotheken): schaduwen, materialen, lucht ---------- */
+const V={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l];}};
+const _hc={};
+function hex(h){return _hc[h]||(_hc[h]=[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255]);}
+const FL=11;
+class Mesh{
+  constructor(){this.a=[];this.m=0;}
+  poly(p,c,e,ref){
+    let n=V.norm(V.cross(V.sub(p[1],p[0]),V.sub(p[2],p[0])));
+    if(ref&&V.dot(n,V.sub(p[0],ref))<0)n=[-n[0],-n[1],-n[2]];
+    const a=this.a,m=this.m;
+    for(let i=1;i<p.length-1;i++)for(const q of [p[0],p[i],p[i+1]])a.push(q[0],q[1],q[2],n[0],n[1],n[2],c[0],c[1],c[2],e,m);
+  }
+  polyN(p,n,c,e){
+    const a=this.a,m=this.m;
+    for(let i=1;i<p.length-1;i++)for(const k of [0,i,i+1]){const q=p[k],w=n[k];a.push(q[0],q[1],q[2],w[0],w[1],w[2],c[0],c[1],c[2],e,m);}
+  }
+}
+function xf(x,y,z,rx,ry){
+  const cx=Math.cos(rx||0),sx=Math.sin(rx||0),cy=Math.cos(ry||0),sy=Math.sin(ry||0);
+  return (lx,ly,lz)=>{const y1=ly*cx-lz*sx,z1=ly*sx+lz*cx;return[x+lx*cy+z1*sy,y+y1,z-lx*sy+z1*cy];};
+}
+function box(M,x,y,z,w,h,d,c,o){
+  o=o||{};const t=xf(x,y,z,o.rx,o.ry),e=o.em||0,p=[],pm=M.m;if(o.m!=null)M.m=o.m;
+  for(let i=0;i<8;i++)p.push(t((i&1?w:-w)/2,i&2?h:0,(i&4?d:-d)/2));
+  const ref=t(0,h/2,0);
+  if(!o.nb)M.poly([p[0],p[1],p[5],p[4]],c,e,ref);
+  M.poly([p[2],p[3],p[7],p[6]],c,e,ref);
+  M.poly([p[0],p[1],p[3],p[2]],c,e,ref);
+  M.poly([p[4],p[5],p[7],p[6]],c,e,ref);
+  M.poly([p[0],p[4],p[6],p[2]],c,e,ref);
+  M.poly([p[1],p[5],p[7],p[3]],c,e,ref);
+  M.m=pm;
+}
+function gable(M,x,y,z,w,d,h,c,c2,ry,m1,m2){
+  const t=xf(x,y,z,0,ry),a=t(-w/2,0,-d/2),b=t(w/2,0,-d/2),cc=t(w/2,0,d/2),e=t(-w/2,0,d/2),r1=t(-w/2,h,0),r2=t(w/2,h,0),ref=t(0,h*.3,0),pm=M.m;
+  M.m=m1||0;M.poly([e,cc,r2,r1],c,0,ref);M.poly([b,a,r1,r2],c,0,ref);
+  M.m=m2||0;M.poly([a,e,r1],c2,0,ref);M.poly([cc,b,r2],c2,0,ref);M.m=pm;
+}
+/* buis/kegel tussen twee punten, met vloeiende normalen */
+function tube(M,a,b,r0,r1,c,o){
+  o=o||{};const n=o.n||12,e=o.em||0,pm=M.m;if(o.m!=null)M.m=o.m;
+  const ax=V.sub(b,a),len=Math.hypot(ax[0],ax[1],ax[2])||1,w=[ax[0]/len,ax[1]/len,ax[2]/len];
+  const u=V.norm(V.cross(Math.abs(w[1])>.9?[1,0,0]:[0,1,0],w)),v=V.cross(w,u),sl=(r0-r1)/len,rg=[];
+  for(let i=0;i<=n;i++){const t=i/n*6.28319,cs=Math.cos(t),sn=Math.sin(t),d=[u[0]*cs+v[0]*sn,u[1]*cs+v[1]*sn,u[2]*cs+v[2]*sn];
+    rg.push({A:[a[0]+d[0]*r0,a[1]+d[1]*r0,a[2]+d[2]*r0],B:[b[0]+d[0]*r1,b[1]+d[1]*r1,b[2]+d[2]*r1],n:V.norm([d[0]+w[0]*sl,d[1]+w[1]*sl,d[2]+w[2]*sl])});}
+  for(let i=0;i<n;i++){const p=rg[i],q=rg[i+1];M.polyN([p.A,q.A,q.B,p.B],[p.n,q.n,q.n,p.n],c,e);}
+  if(r1>.001&&!o.open){const P=rg.slice(0,n).map(r=>r.B);M.polyN(P,P.map(()=>w),c,e);}
+  if(o.capA){const w2=[-w[0],-w[1],-w[2]],P=rg.slice(0,n).map(r=>r.A);M.polyN(P,P.map(()=>w2),c,e);}
+  M.m=pm;
+}
+function sphere(M,x,y,z,rx,ry,rz,c,o){
+  o=o||{};const S=o.seg||10,R=Math.max(4,Math.round(S*.6)),e=o.em||0,bp=o.bump||0,pm=M.m,cy=Math.cos(o.ry||0),sy=Math.sin(o.ry||0);if(o.m!=null)M.m=o.m;
+  const P=[],N=[];
+  for(let i=0;i<=R;i++){const ph=i/R*Math.PI,sy0=Math.cos(ph),sr=Math.sin(ph);P.push([]);N.push([]);
+    for(let j=0;j<=S;j++){const jj=j%S,th=jj/S*6.28319,nx=sr*Math.cos(th),nz=sr*Math.sin(th);
+      let k=1;if(bp&&i>0&&i<R){const h=Math.sin(i*12.9898+jj*78.233+x*3.1+z*1.7)*43758.5453;k=1+bp*((h-Math.floor(h))*2-1);}
+      const ax=nx*rx*k,az=nz*rz*k,bx=nx/rx,bz=nz/rz;P[i].push([x+ax*cy+az*sy,y+sy0*ry*k,z-ax*sy+az*cy]);N[i].push(V.norm([bx*cy+bz*sy,sy0/ry,-bx*sy+bz*cy]));}}
+  for(let i=0;i<R;i++)for(let j=0;j<S;j++)M.polyN([P[i][j],P[i][j+1],P[i+1][j+1],P[i+1][j]],[N[i][j],N[i][j+1],N[i+1][j+1],N[i+1][j]],c,e);
+  M.m=pm;
+}
+function m4persp(f,a,n,fa){const t=1/Math.tan(f/2),o=new Float32Array(16);o[0]=t/a;o[5]=t;o[10]=(fa+n)/(n-fa);o[11]=-1;o[14]=2*fa*n/(n-fa);return o;}
+function m4ortho(s,n,f){const o=new Float32Array(16);o[0]=1/s;o[5]=1/s;o[10]=-2/(f-n);o[14]=-(f+n)/(f-n);o[15]=1;return o;}
+function m4look(e,c){
+  const z=V.norm(V.sub(e,c)),x=V.norm(V.cross([0,1,0],z)),y=V.cross(z,x);
+  const m=new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-V.dot(x,e),-V.dot(y,e),-V.dot(z,e),1]);m.bx=x;m.by=y;m.bz=z;return m;
+}
+function m4mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;}
+const PREC='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+const VS='attribute vec3 p,n;attribute vec4 c;attribute float t;uniform mat4 m,lm;varying vec3 vn,vp;varying vec4 vc,vl;varying float vd,vt;void main(){gl_Position=m*vec4(p,1.);vn=n;vp=p;vc=c;vt=t;vd=gl_Position.w;vl=lm*vec4(p+n*.07,1.);}';
+const FS=PREC+`varying vec3 vn,vp;varying vec4 vc,vl;varying float vd,vt;
+uniform vec3 sun,sc,amb,fog,zen,eye;uniform float night,time,shOn;uniform sampler2D sm;
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
+float fbm(vec2 p){return ns(p)*.6+ns(p*2.7+3.1)*.4;}
+float up(vec4 c){return dot(c,vec4(1.,1./255.,1./65025.,1./16581375.));}
+float shadow(float ndl){vec3 q=vl.xyz/vl.w*.5+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.||q.z>1.)return 1.;float b=mix(.004,.0012,ndl),s=0.,d=1./2048.;
+ s+=step(q.z-b,up(texture2D(sm,q.xy+vec2(-d,-d)*.8)));s+=step(q.z-b,up(texture2D(sm,q.xy+vec2(d,-d)*.8)));s+=step(q.z-b,up(texture2D(sm,q.xy+vec2(-d,d)*.8)));s+=step(q.z-b,up(texture2D(sm,q.xy+vec2(d,d)*.8)));s+=step(q.z-b,up(texture2D(sm,q.xy)));return s/5.;}
+void main(){
+ vec3 N=normalize(vn),base=vc.rgb,V=normalize(eye-vp);float vert=1.-abs(N.y),wrap=0.,spec=0.,refl=0.;
+ vec2 tg=normalize(vec2(-N.z,N.x)+vec2(1e-4,0.));float u=vert>.5?dot(vp.xz,tg):vp.x;
+ if(vt<.5){}
+ else if(vt<1.5){float g=fbm(vp.xz*.22);base*=.78+.42*g;base*=.9+.2*ns(vp.xz*9.);base=mix(base,base*vec3(1.14,1.06,.72),smoothstep(.55,.85,ns(vp.xz*.55+7.))*.6);}
+ else if(vt<2.5){base*=.93+.1*ns(vec2(u*3.,vp.y*3.));base*=mix(.78,1.,smoothstep(0.,.7,vp.y));}
+ else if(vt<3.5){if(vert>.5){vec2 q=vec2(u*2.1,vp.y*5.6);float row=floor(q.y);q.x+=mod(row,2.)*.5;vec2 f=fract(q);float mo=clamp(step(f.x,.07)+step(f.y,.16),0.,1.);base*=.8+.38*h2(vec2(floor(q.x),row));base=mix(base,vec3(.8,.78,.73),mo*.75);}base*=mix(.8,1.,smoothstep(0.,.6,vp.y));}
+ else if(vt<4.5){float v=vp.y*2.7,r=fract(v);base*=(.68+.34*r)*(.84+.16*abs(sin(u*7.5+floor(v)*1.57)));base*=.88+.24*h2(vec2(floor(u*2.4),floor(v)));spec=.12;}
+ else if(vt<5.5){float w=vert>.5?u:vp.x,f=fract(w*3.3);base*=.84+.24*h2(vec2(floor(w*3.3),1.));base*=1.-.4*step(f,.06);base*=.9+.14*ns(vec2(w*38.,(vert>.5?vp.y:vp.z)*1.6));}
+ else if(vt<6.5){base*=.84+.3*ns(vp.xz*15.);}
+ else if(vt<7.5){if(vc.a>0.&&vc.a<=1.)base=vec3(.36,.5,.6);refl=1.;}
+ else if(vt<8.5){base*=.74+.5*ns(vp.xz*2.4+vp.y*1.9);wrap=.45;}
+ else if(vt<9.5){N=normalize(vec3(sin(vp.x*6.+time*1.4)*.07,1.,cos(vp.z*7.+time*1.1)*.07));base=vec3(.2,.42,.52);refl=1.;}
+ else if(vt<10.5){vec2 f=fract(vp.xz*1.7);base*=.88+.18*h2(floor(vp.xz*1.7));base*=1.-.3*max(step(f.x,.05),step(f.y,.05));}
+ else if(vt<11.5){base*=.82+.34*fbm(vp.xz*1.3);base*=.92+.14*ns(vp.xz*11.);}
+ else if(vt<12.5){spec=.5;}
+ else if(vt<13.5){gl_FragColor=vec4(mix(fog,vec3(1.)*(amb*1.25+sc*.55),.8),1.);return;}
+ else if(vt<14.5){float f=fract(vp.z*4.);base*=.88+.2*h2(vec2(floor(vp.z*4.),3.));base*=1.-.25*step(f,.045);base*=.94+.1*ns(vec2(vp.x*2.,vp.z*30.));spec=.08;}
+ else{wrap=.35;}
+ float ndl=dot(N,sun),df=max(mix(ndl,ndl*.5+.5,wrap),0.),sh=mix(1.,shadow(max(ndl,0.)),shOn);
+ vec3 hemi=amb*mix(vec3(.6,.56,.5),vec3(1.02,1.03,1.08),N.y*.5+.5);
+ vec3 col=base*(hemi+sc*df*sh);
+ vec3 H=normalize(sun+V);float sp=pow(max(dot(N,H),0.),refl>0.?90.:24.)*sh;
+ if(refl>0.){float fr=pow(1.-max(dot(N,V),0.),3.);vec3 rd=reflect(-V,N);col=mix(col,mix(fog,zen,clamp(rd.y*1.5,0.,1.)),.4+.5*fr);col+=sc*sp*1.1;}
+ else col+=sc*sp*spec;
+ float e=vc.a,k=e>1.?e-1.:e*night;col=mix(col,vc.rgb*1.22,clamp(k,0.,1.));
+ col=mix(col,fog,smoothstep(55.,190.,vd));
+ gl_FragColor=vec4(col,1.);}`;
+class Renderer{
+  constructor(cv){
+    this.cv=cv;const gl=this.gl=cv.getContext('webgl',{antialias:true,alpha:false});
+    if(!gl){this.ok=false;return;}this.ok=true;
+    const prog=(vs,fs,un)=>{const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o;};
+      const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);p.u={};un.forEach(k=>p.u[k]=gl.getUniformLocation(p,k));return p;};
+    this.pr=prog(VS,FS,['m','lm','sun','sc','amb','fog','zen','eye','night','time','shOn','sm']);
+    this.ps=prog('attribute vec3 p;uniform mat4 lm;void main(){gl_Position=lm*vec4(p,1.);}',PREC+'void main(){float d=gl_FragCoord.z;vec4 e=fract(d*vec4(1.,255.,65025.,16581375.));e-=e.yzww*vec4(1./255.,1./255.,1./255.,0.);gl_FragColor=e;}',['lm']);
+    this.pk=prog('attribute vec3 p;varying vec2 v;void main(){v=p.xy;gl_Position=vec4(p.xy,.9999,1.);}',PREC+'varying vec2 v;uniform vec3 f,r,u,sun,fog,zen,sc;uniform float asp,night;float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}void main(){vec3 d=normalize(f+r*v.x*asp*.3936+u*v.y*.3936);float h=max(d.y,0.);vec3 c=mix(fog,zen,pow(h,.5));float s=max(dot(d,sun),0.);c+=sc*(pow(s,500.)*1.3+pow(s,10.)*.16)*(1.-night*.5);vec2 g=floor(d.xz/max(d.y,.06)*46.);c+=step(.988,h2(g))*night*smoothstep(.02,.2,d.y)*.9;gl_FragColor=vec4(c,1.);}',['f','r','u','sun','fog','zen','sc','asp','night']);
+    this.at=['p','n','c','t'].map(k=>gl.getAttribLocation(this.pr,k));
+    this.sb=gl.createBuffer();this.db=gl.createBuffer();this.qb=gl.createBuffer();this.sn=0;
+    gl.bindBuffer(gl.ARRAY_BUFFER,this.qb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),gl.STATIC_DRAW);
+    /* schaduwkaart */
+    const SZ=this.SZ=2048;this.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.tex);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,SZ,SZ,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    this.fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,this.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,this.tex,0);
+    const rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,SZ,SZ);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb);
+    this.shOk=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    gl.enable(gl.DEPTH_TEST);
+  }
+  setStatic(M){if(!this.ok)return;const gl=this.gl;gl.bindBuffer(gl.ARRAY_BUFFER,this.sb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(M.a),gl.STATIC_DRAW);this.sn=M.a.length/FL;}
+  size(){const cv=this.cv,r=Math.min(window.devicePixelRatio||1,1.75),w=Math.round(cv.clientWidth*r),h=Math.round(cv.clientHeight*r);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}}
+  matrix(cam){
+    const cp=Math.cos(cam.pitch),e=this.eye=[cam.tx+cam.dist*cp*Math.sin(cam.yaw),cam.ty+cam.dist*Math.sin(cam.pitch),cam.tz+cam.dist*cp*Math.cos(cam.yaw)];
+    const v=this.view=m4look(e,[cam.tx,cam.ty,cam.tz]);
+    this.mvp=m4mul(m4persp(.75,this.cv.width/Math.max(1,this.cv.height),.5,600),v);
+  }
+  project(p){
+    const m=this.mvp;if(!m)return null;
+    const x=m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],y=m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];
+    if(w<=0)return null;return[(x/w+1)/2*this.cv.clientWidth,(1-y/w)/2*this.cv.clientHeight];
+  }
+  draw(D,cam,env,time){
+    if(!this.ok)return;const gl=this.gl;this.size();this.matrix(cam);
+    const dn=D?D.a.length/FL:0,S=FL*4;
+    if(dn){gl.bindBuffer(gl.ARRAY_BUFFER,this.db);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(D.a),gl.DYNAMIC_DRAW);}
+    const sun=env.sun,lm=m4mul(m4ortho(40,1,220),m4look([sun[0]*110,sun[1]*110,sun[2]*110+2],[0,0,2]));
+    const both=fn=>{gl.bindBuffer(gl.ARRAY_BUFFER,this.sb);fn();gl.drawArrays(gl.TRIANGLES,0,this.sn);if(dn){gl.bindBuffer(gl.ARRAY_BUFFER,this.db);fn();gl.drawArrays(gl.TRIANGLES,0,dn);}};
+    for(let i=1;i<4;i++)gl.disableVertexAttribArray(i);gl.enableVertexAttribArray(0);
+    /* 1: schaduwkaart */
+    if(this.shOk&&env.sh>.02){gl.bindFramebuffer(gl.FRAMEBUFFER,this.fb);gl.viewport(0,0,this.SZ,this.SZ);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(this.ps);gl.uniformMatrix4fv(this.ps.u.lm,false,lm);both(()=>gl.vertexAttribPointer(0,3,gl.FLOAT,false,S,0));gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
+    gl.viewport(0,0,this.cv.width,this.cv.height);gl.clearColor(env.fog[0],env.fog[1],env.fog[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    /* 2: lucht */
+    const v=this.view,pk=this.pk;gl.useProgram(pk);gl.depthMask(false);gl.disable(gl.DEPTH_TEST);
+    gl.uniform3f(pk.u.f,-v.bz[0],-v.bz[1],-v.bz[2]);gl.uniform3fv(pk.u.r,v.bx);gl.uniform3fv(pk.u.u,v.by);gl.uniform3fv(pk.u.sun,sun);gl.uniform3fv(pk.u.fog,env.fog);gl.uniform3fv(pk.u.zen,env.zen);gl.uniform3fv(pk.u.sc,env.sc);gl.uniform1f(pk.u.asp,this.cv.width/Math.max(1,this.cv.height));gl.uniform1f(pk.u.night,env.night);
+    gl.bindBuffer(gl.ARRAY_BUFFER,this.qb);gl.vertexAttribPointer(0,3,gl.FLOAT,false,12,0);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.depthMask(true);gl.enable(gl.DEPTH_TEST);
+    /* 3: wereld */
+    const pr=this.pr,u=pr.u;gl.useProgram(pr);
+    gl.uniformMatrix4fv(u.m,false,this.mvp);gl.uniformMatrix4fv(u.lm,false,lm);gl.uniform3fv(u.sun,sun);gl.uniform3fv(u.sc,env.sc);gl.uniform3fv(u.amb,env.amb);gl.uniform3fv(u.fog,env.fog);gl.uniform3fv(u.zen,env.zen);gl.uniform3fv(u.eye,this.eye);
+    gl.uniform1f(u.night,env.night);gl.uniform1f(u.time,time||0);gl.uniform1f(u.shOn,this.shOk?env.sh:0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.tex);gl.uniform1i(u.sm,0);
+    const at=this.at;at.forEach(a=>gl.enableVertexAttribArray(a));
+    both(()=>{gl.vertexAttribPointer(at[0],3,gl.FLOAT,false,S,0);gl.vertexAttribPointer(at[1],3,gl.FLOAT,false,S,12);gl.vertexAttribPointer(at[2],4,gl.FLOAT,false,S,24);gl.vertexAttribPointer(at[3],1,gl.FLOAT,false,S,40);});
+  }
+}
+
+
+/* ---------- inhoud: upgrades, opdrachten, hoofdstukken ----------
+ Niveau: {n:naam, d:uitleg, c:[materiaal,geld,dagdelen], w:winst, r:{eis:niveau}, g:groepen (totaal), kw:verbruik (totaal), opw:opwekking, t:opdracht, q:nieuwe vraag}
+ Opdracht: ['b',soort,grootte,van,naar] buizen/kabels · ['k',vraag,[goed,uitleg],[anders,uitleg],[anders,uitleg]] keuze
+           ['v',vraag,[stappen]] volgorde · ['p',vraag,[[links,rechts]..]] koppelen · ['g',vraag,groepen,[[apparaat,watt]..]] meterkast */
+const CAP=[0,2,6,12,18];
+const UP=[
+{id:'meterkast',cat:'a',n:'Meterkast',i:'⚡',inn:1,L:[
+ {n:'Stroomaansluiting met 2 groepen',d:'Hoofdschakelaar, aardlekschakelaar en twee groepen. Genoeg voor licht en een enkel apparaat.',c:[3,40,1],w:0,
+  t:['v','Zet de stroom veilig op je hut. Wat komt eerst?',['Netbeheerder sluit de hoofdkabel aan','Hoofdschakelaar plaatsen','Aardlekschakelaar monteren','Groepen aansluiten en labelen','Meten en testen']],q:'Wat gebeurt er als er straks meer apparaten bijkomen?'},
+ {n:'Groepenkast met 6 groepen',d:'Meer groepen, zodat apparaten elkaar met rust laten.',c:[5,120,2],w:0,
+  t:['g','Verdeel de apparaten over 2 groepen. Per groep maximaal 3680 W (16 A).',2,[['Wasmachine',2200],['Waterkoker',2000],['Stofzuiger',1100],['Magnetron',900],['Verlichting',300],['Koelkast',150],['Router',20]]],q:'Een warmtepomp of laadpaal vraagt veel meer vermogen. Past dat op één fase?'},
+ {n:'3-fase aansluiting met 12 groepen',d:'Drie fasen voor de grote verbruikers: warmtepomp, laadpaal, koken.',c:[6,280,2],w:0,
+  t:['k','Warmtepomp, laadpaal en inductie vragen samen veel vermogen. Waarom kies je 3 fasen?',['Het vermogen wordt over drie fasen verdeeld, zo blijft elke fase binnen de grens','Precies: drie keer 25 A naast elkaar.'],['Drie fasen maken de stroom per kWh goedkoper','De prijs per kWh blijft gelijk. Het gaat om de verdeling.'],['Met drie fasen kun je de aardlekschakelaar weglaten','Beveiliging blijft op elke groep nodig.']],q:'Wie bepaalt welk apparaat wanneer mag draaien?'},
+ {n:'Slimme meterkast met energiemanager',d:'Meet per groep en stuurt grote verbruikers op het juiste moment aan.',c:[4,350,2],w:0,
+  t:['g','Verdeel de grote verbruikers over 4 groepen van maximaal 3680 W.',4,[['Laadpaal',3600],['Inductie',3500],['Warmtepomp',2400],['Oven',2200],['Vaatwasser',1400],['Wasdroger',1200]]]}]},
+{id:'internet',cat:'a',n:'Internet',i:'🌐',L:[
+ {n:'Internetaansluiting',d:'Een datakabel van de straat tot in je meterkast. Zonder internet geen wifi en geen domotica.',c:[2,50,1],w:0,r:{meterkast:1},t:['b','d',4,'straatkast','meterkast'],q:'Hoe komt het internet straks in elke kamer?'},
+ {n:'Glasvezel',d:'Snel en stabiel internet, ook als iedereen tegelijk online is.',c:[2,140,1],w:0,
+  t:['k','Waarom is glasvezel sneller en stabieler dan een koperen kabel?',['Data reist als licht door de vezel en heeft weinig last van afstand en storing','Daarom haalt glasvezel hoge snelheden, ook ver van de centrale.'],['Glasvezel is dikker, daar past meer data door','Een glasvezel is juist dunner dan een haar.'],['Glasvezel werkt zonder stroom in huis','Het modem in de meterkast heeft wel stroom nodig.']]}]},
+{id:'water',cat:'a',n:'Waterleiding',i:'🚰',soort:'f',L:[
+ {n:'Tappunt op het erf',d:'Schoon drinkwater binnen loopafstand.',c:[3,20,1],w:1,t:['b','w',4,'hoofdleiding','tappunt'],q:'Hoe krijg je het water tot in huis?'},
+ {n:'Waterleiding in huis met hoofdkraan',d:'Water uit de kraan, met een hoofdkraan die je dicht kunt draaien.',c:[5,80,2],w:1.5,r:{onderdak:2},t:['b','w',5,'tappunt','hoofdkraan'],q:'Wat gebeurt er met een leiding als het vriest?'},
+ {n:'Vorstvrije leidingen',d:'Leidingen geïsoleerd en binnen de warme schil.',c:[4,60,1],w:1,
+  t:['k','Het gaat vriezen. Hoe houd je de waterleiding heel?',['Leidingen isoleren en binnen de geïsoleerde schil leggen','Zo blijft het water boven nul.'],['De kraan helemaal dichtdraaien','Stilstaand water bevriest juist het snelst.'],['Een dikkere leiding kiezen','Ook een dikke leiding scheurt als het water bevriest.']]}]},
+{id:'riool',cat:'a',n:'Riolering',i:'🕳️',soort:'f',L:[
+ {n:'Aansluiting op het riool',d:'Afvalwater stroomt vanzelf weg, op afschot.',c:[5,90,2],w:1.5,t:['b','r',4,'huis','gemeenteriool'],q:'Waarom borrelt een afvoer soms?'},
+ {n:'Standleiding met ontluchting',d:'Lucht kan de leiding in, zodat sifons gevuld blijven.',c:[4,110,2],w:1,
+  t:['k','De wc borrelt en de sifon van de wastafel loopt leeg. Wat mist er?',['Een ontluchting: lucht moet de leiding in kunnen als water wegstroomt','Zonder lucht zuigt het water de sifons leeg.'],['Een grotere wc-pot','De pot is prima. Het gaat om lucht in de leiding.'],['Meer water in de stortbak','Meer water zuigt de sifons nog harder leeg.']]}]},
+{id:'onderhoud',cat:'a',n:'Onderhoud',i:'🧰',L:[
+ {n:'Onderhoudskalender',d:'Je weet wat je zelf controleert en waarvoor je een vakmens belt. Storingen komen minder vaak voor.',c:[0,0,1],w:0,
+  t:['p','Koppel elke taak aan wie hem uitvoert.',[['Ventilatiefilter schoonmaken','Zelf, elke drie maanden'],['Warmtepomp of ketel nakijken','Vakmens, periodieke beurt'],['Rookmelder testen','Zelf, elke maand'],['Meterkast uitbreiden','Erkend installateur']]]},
+ {n:'Onderhoudsbeurt door een vakmens',d:'Een vakmens loopt de installaties na. Kleine slijtage wordt vroeg gevonden.',c:[0,150,1],w:0,
+  t:['k','Waarom laat je een installatie nakijken als alles werkt?',['Kleine slijtage vind je vroeg, zo blijft het veilig en zuinig','Voorkomen kost minder dan herstellen.'],['Omdat een installatie anders direct stopt','Hij stopt zelden direct. Hij wordt langzaam minder veilig en zuinig.'],['Alleen omdat de garantie dat vraagt','Garantie speelt mee, veiligheid en verbruik wegen zwaarder.']]}]},
+
+{id:'onderdak',cat:'f',n:'Onderdak',i:'🚪',L:[
+ {n:'Stevige deur met slot',d:'Een deur die sluit geeft rust en houdt wind buiten.',c:[3,0,1],w:1,
+  t:['v','Hang de deur af. In welke volgorde?',['Kozijn waterpas en te lood stellen','Scharnieren op het kozijn schroeven','Deur inhangen','Slot en sluitplaat monteren','Controleren of de deur soepel sluit']]},
+ {n:'Dak dicht en droog',d:'Droog onderdak is de basis van een gezond huis.',c:[5,10,2],w:1.5,
+  t:['k','Het dak lekt bij de nok. Wat pak je als eerste aan?',['Buiten de lekkage opzoeken en de dakbedekking overlappend herstellen','Water loopt altijd naar beneden: overlap houdt het buiten.'],['Binnen het plafond dichtkitten','Het water zoekt dan een andere weg door het hout.'],['Een emmer eronder en later kijken','Nat hout gaat schimmelen. Dit is een klus voor nu.']],q:'Hoe maak je de ruimte comfortabeler met weinig middelen?'},
+ {n:'Vloer en wanden isoleren',d:'Warmte blijft binnen, tocht blijft buiten.',c:[8,90,2],w:2,
+  t:['p','Koppel elke laag aan zijn taak.',[['Isolatiemateriaal','Houdt warmte binnen'],['Dampremmende folie','Houdt vocht uit de constructie'],['Kierdichting','Stopt tocht'],['Ventilatierooster','Laat verse lucht binnen']]],q:'Je huis is nu lekker dicht. Waar blijft de vochtige lucht?'}]},
+{id:'ventilatie',cat:'f',n:'Ventilatie',i:'💨',inn:1,L:[
+ {n:'Roosters en klepraampjes',d:'Verse lucht op natuurlijke trek.',c:[2,15,1],w:1,
+  t:['k','Waar plaats je roosters voor de beste doorstroming?',['Tegenover elkaar: aan één kant lucht erin, aan de andere kant eruit','Zo stroomt de lucht door de hele ruimte.'],['Allemaal naast elkaar in één gevel','De lucht draait dan een klein rondje bij het raam.'],['Alleen in de ruimte waar je slaapt','Ook koken en wassen geven vocht af.']]},
+ {n:'Mechanische afzuiging',d:'Een ventilatorbox zuigt vochtige lucht af uit keuken, wc en badkamer.',c:[4,110,2],w:2,r:{meterkast:1},g:1,kw:1,t:['b','l',4,'badkamer','dakdoorvoer'],q:'Afzuigen werkt alleen als er ook verse lucht naar binnen kan.'},
+ {n:'Balansventilatie met WTW',d:'Verse lucht wordt voorverwarmd met de warmte van de afgevoerde lucht.',c:[6,320,3],w:2.5,r:{onderdak:3,meterkast:2},g:1,kw:1,
+  t:['p','Koppel elk onderdeel aan zijn taak.',[['Toevoerkanaal','Brengt verse lucht naar woon- en slaapkamer'],['Afvoerkanaal','Haalt lucht weg uit keuken en badkamer'],['Warmtewisselaar','Geeft warmte van oude lucht aan nieuwe lucht'],['Filters','Houden stof en pollen tegen']]],q:'Filters raken vol. Wie maakt ze schoon?'}]},
+{id:'wc',cat:'f',n:'Wc',i:'🚽',inn:1,L:[
+ {n:'Toilethuisje op het erf',d:'Een eigen plek, een stukje van het huis af.',c:[4,0,1],w:1,
+  t:['k','Waar zet je het toilethuisje?',['Een eind van het tappunt en lager dan de waterbron','Zo blijft je drinkwater schoon.'],['Direct naast het tappunt','Dan kan afvalwater bij je drinkwater komen.'],['Tegen de slaapplek aan','Geur en vliegen wil je verder weg hebben.']]},
+ {n:'Wc binnen',d:'Een spoeltoilet in huis, aangesloten op water en riool.',c:[5,140,2],w:2,r:{water:2,riool:1},t:['b','r',5,'wc','standleiding']},
+ {n:'Zwevend toilet met fonteintje',d:'Makkelijk schoon te houden, handen wassen op dezelfde plek.',c:[5,220,2],w:1,r:{riool:2,ventilatie:2},
+  t:['v','Monteer het inbouwtoilet. In welke volgorde?',['Inbouwreservoir aan de wand bevestigen','Aanvoer en afvoer aansluiten','Op lekkage testen','Wand afwerken','Toiletpot monteren en afkitten']]}]},
+{id:'badkamer',cat:'f',n:'Badkamer',i:'🛁',inn:1,L:[
+ {n:'Teiltje met warm water',d:'Je wast je met water dat je op het vuur verwarmt.',c:[1,5,1],w:.5,
+  t:['k','Hoe vul je de teil veilig?',['Eerst koud water, dan warm erbij en voelen','Zo is het water nergens te heet.'],['Eerst het hete water, dat blijft langer warm','De bodem kan dan gloeiend heet zijn.'],['Het water laten koken en direct gebruiken','Kokend water geeft brandwonden.']]},
+ {n:'Wastafel met kraan',d:'Stromend water om je handen en tanden te verzorgen.',c:[4,90,1],w:1,r:{water:2,riool:1},
+  t:['p','Koppel elk onderdeel aan zijn taak.',[['Sifon','Houdt rioollucht tegen met een laagje water'],['Hoekstopkraan','Sluit één toestel af voor onderhoud'],['Mengkraan','Mengt koud en warm water'],['Afvoerplug','Houdt water in de bak']]]},
+ {n:'Douche',d:'Warm douchen in een ruimte die goed afgezogen wordt.',c:[6,240,2],w:1.5,r:{verwarming:2,ventilatie:2,riool:2},t:['b','w',5,'warmwatertoestel','douchekraan'],q:'Lauw, stilstaand water is een fijne plek voor legionella.'},
+ {n:'Ligbad met thermostaatkranen',d:'Ontspannen in bad, met water op een veilige temperatuur.',c:[7,380,2],w:1,r:{verwarming:4},
+  t:['k','Hoe houd je warm water veilig tegen legionella?',['Warm water op minimaal 60 °C opslaan en weinig gebruikte leidingen doorspoelen','Boven de 60 °C overleeft de bacterie niet.'],['Het water op 35 °C bewaren','Dat is juist de temperatuur waarop legionella groeit.'],['De boiler ’s nachts uitzetten','Het water koelt dan af tot de gevarenzone.']]}]},
+{id:'verwarming',cat:'f',n:'Verwarming',i:'🔥',inn:1,L:[
+ {n:'Houtkachel',d:'Eén warme plek in huis.',c:[5,30,2],w:1,r:{onderdak:2},
+  t:['k','Wat hoort bij een veilige kachel?',['Een goed rookkanaal en toevoer van verse lucht','Rook eruit, zuurstof erin.'],['Alle roosters dicht, zo blijft de warmte binnen','Zonder verse lucht ontstaat koolmonoxide.'],['Een korte pijp door het raam','Een kort kanaal trekt slecht en rookt terug.']],q:'De kachel verwarmt één ruimte. En de rest van het huis?'},
+ {n:'Cv-ketel met warm water',d:'Een warmtebron voor het hele huis én warm tapwater.',c:[5,260,2],w:1.5,r:{water:2,meterkast:1},g:1,kw:5,
+  t:['v','Sluit de ketel aan. In welke volgorde?',['Ketel waterpas ophangen','Rookgasafvoer en luchttoevoer aansluiten','Cv- en waterleidingen aansluiten','Installatie vullen en ontluchten','Ketel in bedrijf stellen']],q:'De bron is er. Hoe komt de warmte in elke kamer?'},
+ {n:'Radiatoren in elke ruimte (HTV)',d:'Hogetemperatuurverwarming: water van zo’n 70 °C door radiatoren.',c:[7,200,2],w:1.5,kw:5,t:['b','c',5,'ketel','radiator'],q:'Worden alle radiatoren even warm? Waterzijdig inregelen verdeelt de warmte.'},
+ {n:'Vloerverwarming (LTV)',d:'Lagetemperatuurverwarming: water van zo’n 35 °C door de hele vloer.',c:[8,340,3],w:1.5,r:{onderdak:3},kw:4,
+  t:['k','Waarom past vloerverwarming van 35 °C bij een goed geïsoleerd huis?',['Een groot oppervlak geeft met lage temperatuur genoeg warmte af als er weinig weglekt','Bron, afgifte en isolatie passen dan bij elkaar.'],['Lage temperatuur warmt het huis sneller op','Het gaat juist trager, maar wel gelijkmatig.'],['Isolatie maakt het water in de leidingen warmer','Isolatie houdt warmte vast. Het water blijft 35 °C.']],q:'Met lage temperatuur kan een warmtepomp zijn werk doen.'},
+ {n:'Warmtepomp lucht/water',d:'Haalt warmte uit de buitenlucht. Past bij lage temperatuur en drie fasen.',c:[6,520,3],w:1.5,r:{meterkast:3},g:3,kw:3,
+  t:['p','Koppel elk onderdeel aan zijn taak.',[['Buitenunit','Haalt warmte uit de buitenlucht'],['Compressor','Brengt de warmte op hogere temperatuur'],['Buffervat','Slaat warm water op'],['Vloerverwarming','Geeft warmte af op lage temperatuur']]]},
+ {n:'Warmtepomp bron/water',d:'Haalt warmte uit de bodem via een bron in de tuin.',c:[8,700,3],w:1.5,r:{tuin:1},g:3,kw:2,
+  t:['k','Waarom is een bodembron in de winter zuiniger dan buitenlucht?',['De bodem blijft het hele jaar rond de 10 tot 12 °C','De warmtepomp hoeft minder hard te werken.'],['De bodem is in de winter warmer dan in de zomer','De bodemtemperatuur is juist bijna constant.'],['Een bron heeft een grotere ventilator','Een bron werkt met vloeistof in een lus, zonder ventilator.']]}]},
+{id:'keuken',cat:'f',n:'Keuken',i:'🍳',inn:1,L:[
+ {n:'Gootsteen met aanrecht',d:'Schoon werken en afwassen met stromend water.',c:[4,80,1],w:1,r:{water:2,riool:1},t:['b','r',4,'gootsteen','afvoer']},
+ {n:'Inductiekookplaat',d:'Koken zonder open vuur en zonder verbrandingsgassen in huis.',c:[4,260,2],w:1.5,r:{meterkast:2},g:2,kw:2,
+  t:['k','Een inductieplaat vraagt veel vermogen. Hoe sluit je hem aan?',['Op eigen groepen, los van andere apparaten','Zo blijft elke groep binnen 16 A.'],['Op het stopcontact naast de waterkoker','Samen trekken ze meer dan de groep aankan.'],['Met een verlengsnoer vanaf de woonkamer','Een verlengsnoer wordt bij dit vermogen te warm.']],q:'Kookdamp en vocht moeten ook ergens heen.'},
+ {n:'Oven, koelkast en afzuigkap',d:'Een complete keuken waar je gezond kunt koken.',c:[5,360,2],w:1,r:{ventilatie:2,meterkast:3},g:4,kw:4,
+  t:['g','Verdeel de keukenapparaten over 3 groepen van maximaal 3680 W.',3,[['Oven',2700],['Vaatwasser',2000],['Waterkoker',2000],['Koffiezetter',1400],['Broodrooster',1000],['Magnetron',900],['Afzuigkap',250],['Koelkast',150]]]}]},
+{id:'waterb',cat:'f',n:'Waterbehandeling',i:'💧',inn:1,L:[
+ {n:'Filter op de hoofdleiding',d:'Houdt zand en roest uit kranen en toestellen.',c:[2,50,1],w:1,r:{water:2},
+  t:['k','Waar plaats je het filter?',['Direct na de hoofdkraan, zodat alle leidingen schoon water krijgen','Dan is elk toestel beschermd.'],['Vlak voor de douchekop','Dan beschermt het alleen de douche.'],['Na de cv-ketel','De ketel krijgt dan nog steeds ongefilterd water.']]},
+ {n:'Waterontharder',d:'Minder kalk in ketel, kranen en douche.',c:[3,180,1],w:1,r:{riool:1},
+  t:['p','Koppel wat bij elkaar hoort.',[['Hard water','Laat kalk achter in ketel en kranen'],['Ontharder','Wisselt kalk uit tegen zout'],['Spoelwater','Gaat naar het riool'],['Zacht water','Laat apparaten langer meegaan']]]},
+ {n:'Regenwater voor wc en wasmachine',d:'Je gebruikt drinkwater alleen waar het nodig is.',c:[6,260,2],w:1.5,r:{hemelwater:2,wc:2},
+  t:['k','Regenwater en drinkwater in één huis. Wat is de belangrijkste regel?',['Twee volledig gescheiden leidingnetten, duidelijk gemarkeerd','Zo komt regenwater nooit in het drinkwater.'],['Eén leiding met een omschakelkraan','Bij één leiding kan regenwater terugstromen in het drinkwaternet.'],['Gefilterd regenwater mag ook naar de keukenkraan','Filteren maakt er nog geen drinkwater van.']]}]},
+{id:'afval',cat:'f',n:'Afvalverwerking',i:'♻️',L:[
+ {n:'Vuilnisbak met deksel',d:'Afval op één plek houdt ongedierte weg.',c:[1,10,1],w:.5,
+  t:['k','Waar zet je de bak?',['Buiten, in de schaduw, met het deksel dicht','Koel en afgesloten: weinig geur, weinig ongedierte.'],['Binnen naast de slaapplek','Geur en bacteriën wil je uit je leefruimte.'],['Open in de zon','Warmte laat afval sneller rotten.']]},
+ {n:'Afval scheiden',d:'Grondstoffen krijgen een tweede leven.',c:[2,30,1],w:1,
+  t:['p','Waar hoort het?',[['Groente- en tuinresten','Gft'],['Lege batterij','Klein chemisch afval'],['Stukken koperen leiding','Metaal, terug naar de handelaar'],['Kartonnen doos','Papier']]]},
+ {n:'Compost op eigen terrein',d:'Van keukenresten maak je voeding voor de tuin.',c:[3,20,1],w:1,r:{tuin:1},
+  t:['v','Bouw de composthoop op, van onder naar boven.',['Luchtige laag takjes onderin','Groen afval: schillen en gras','Bruin afval: blad en karton','Licht vochtig houden','Af en toe omzetten']]}]},
+{id:'brand',cat:'f',n:'Brandmelding',i:'🚨',inn:1,L:[
+ {n:'Rookmelders',d:'Vroeg gewaarschuwd, ook als je slaapt.',c:[1,25,1],w:1.5,
+  t:['k','Waar hang je een rookmelder?',['Aan het plafond in de vluchtroute, op elke verdieping','Rook stijgt op en de route naar buiten moet vrij blijven.'],['Recht boven het fornuis','Daar gaat hij af bij elke pan. Zo’n melder wordt snel uitgezet.'],['Laag bij de vloer','Rook stijgt op. Beneden komt de melding te laat.']]},
+ {n:'Gekoppelde melders en CO-melder',d:'Gaat er één af, dan hoor je het in het hele huis.',c:[2,80,1],w:1.5,r:{verwarming:1},
+  t:['p','Koppel elk onderdeel aan zijn taak.',[['Rookmelder','Signaleert rook in de vluchtroute'],['CO-melder','Hangt bij een verbrandingstoestel'],['Koppeling','Laat alle melders tegelijk afgaan'],['Testknop','Druk je elke maand in']]]},
+ {n:'Sprinkler',d:'Blust een beginnende brand automatisch.',c:[6,420,3],w:2,r:{water:3},t:['b','w',5,'hoofdleiding','sprinklerkop']}]},
+
+{id:'verlichting',cat:'m',n:'Verlichting',i:'💡',L:[
+ {n:'Eén lichtpunt met schakelaar',d:'’s Avonds lezen en veilig door huis lopen.',c:[2,25,1],w:3,r:{meterkast:1},g:1,kw:1,t:['b','s',4,'meterkast','lamp'],q:'Elke lamp en elk apparaat vraagt ruimte in de meterkast.'},
+ {n:'Licht in elke ruimte',d:'Elke ruimte zijn eigen licht en schakelaar.',c:[4,90,2],w:3,r:{meterkast:2},g:2,kw:2,
+  t:['k','Je wilt de ganglamp boven én beneden bedienen. Wat gebruik je?',['Een wisselschakeling met twee wisselschakelaars','Beide schakelaars kunnen de lamp aan en uit zetten.'],['Twee gewone schakelaars achter elkaar','Dan moeten ze allebei aan staan voordat de lamp brandt.'],['Eén schakelaar in de meterkast','Dan loop je in het donker naar de meterkast.']]},
+ {n:'Led en buitenlamp met sensor',d:'Zelfde licht, minder verbruik. Buiten gaat het licht vanzelf aan.',c:[3,120,1],w:3,g:2,kw:1,
+  t:['p','Koppel elk onderdeel aan wat het doet.',[['Led','Zelfde licht met veel minder vermogen'],['Bewegingssensor','Schakelt het licht als er iemand is'],['Schemerschakelaar','Schakelt bij donker'],['Dimmer','Past de sfeer aan']]]}]},
+{id:'wifi',cat:'m',n:'Wifi',i:'📶',inn:1,L:[
+ {n:'Router bij de meterkast',d:'Contact met vrienden, familie en de buurt.',c:[1,60,1],w:3,r:{internet:1},
+  t:['k','De router staat in de meterkast en verderop is het bereik zwak. Wat helpt het meest?',['Een bekabeld accesspoint centraal in huis','Het signaal start dan op de plek waar je het gebruikt.'],['De router in een metalen kast zetten','Metaal houdt het signaal juist tegen.'],['De router lager bij de vloer plaatsen','Hoog en vrij geeft het beste bereik.']]},
+ {n:'Bekabeld netwerk met accesspoints',d:'Stabiel internet in elke kamer.',c:[4,140,2],w:3,t:['b','d',5,'patchkast','accesspoint']},
+ {n:'Mesh-netwerk',d:'Overal in huis en tuin snel wifi, ook op zolder.',c:[2,200,1],w:2,r:{internet:2},
+  t:['p','Koppel elk onderdeel aan wat het doet.',[['Glasvezel','Stuurt data met licht door een dunne vezel'],['UTP-kabel','Bekabelde verbinding in huis'],['Accesspoint','Maakt een draadloos netwerk op één plek'],['Patchkast','Verzamelpunt van alle datakabels']]]}]},
+{id:'domotica',cat:'m',n:'Domotica',i:'🎛️',inn:1,L:[
+ {n:'Slimme thermostaat',d:'Warm als je thuis bent, zuinig als je weg bent.',c:[1,110,1],w:2,r:{internet:1,wifi:1,verwarming:2},
+  t:['k','Je bent overdag weg. Wat doet een goed ingestelde thermostaat?',['Een paar graden lager en op tijd weer opwarmen','Comfort en verbruik in balans.'],['Overdag juist hoger, dan is het ’s avonds zeker warm','Je verwarmt dan een leeg huis.'],['De hele dag dezelfde hoge temperatuur','Dat kost energie zonder dat iemand ervan geniet.']]},
+ {n:'Sensoren en scènes',d:'Het huis reageert op wat er gebeurt. Een slaapscène dimt het licht, zet de verwarming lager en houdt de lucht fris.',c:[3,180,2],w:3,r:{wifi:2,verlichting:2},
+  t:['p','Koppel elke sensor aan zijn actie.',[['CO₂-sensor','Stuurt de ventilatie bij'],['Aanwezigheidssensor','Schakelt licht en verwarming'],['Lekkagesensor','Sluit de hoofdkraan'],['Zonsensor','Bedient de zonwering']]]},
+ {n:'Energiemanager',d:'Eigen stroom gebruiken op het moment dat hij er is.',c:[3,260,2],w:3,r:{meterkast:4,opwekking:1},
+  t:['k','De zon schijnt volop. Wat laat de energiemanager doen?',['Nu de boiler opwarmen en de auto laden met eigen stroom','Verbruik schuift naar het moment van opwekking.'],['Alle apparaten uitzetten tot het donker is','Dan gebruik je ’s avonds stroom van het net.'],['De zonnepanelen uitschakelen','Dan gaat de gratis opbrengst verloren.']]}]},
+{id:'hemelwater',cat:'m',n:'Hemelwaterafvoer',i:'🌧️',L:[
+ {n:'Dakgoot en regenpijp',d:'Regen loopt netjes van het dak, de gevel blijft droog.',c:[3,40,1],w:2,r:{onderdak:2},t:['b','w',4,'dakgoot','put'],q:'Regenwater is ook bruikbaar. Kun je het opvangen?'},
+ {n:'Regenton',d:'Gratis water voor de tuin.',c:[2,45,1],w:2,
+  t:['k','De ton is vol en het blijft regenen. Wat zorgt dat het goed gaat?',['Een overloop die het water naar de tuin of een put leidt','Het water krijgt een veilige weg.'],['Een deksel met een steen erop','Het water stroomt dan langs de gevel.'],['De regenpijp dichtmaken','Dan loopt de dakgoot over.']]},
+ {n:'Afkoppelen en infiltreren',d:'Regenwater zakt in je eigen bodem en ontlast het riool.',c:[5,130,2],w:2,r:{tuin:1},
+  t:['v','Laat regenwater in de bodem zakken. In welke volgorde?',['Regenpijp loskoppelen van het riool','Sleuf graven, op afschot van het huis af','Infiltratiekrat plaatsen in doek','Leiding met bladvanger aansluiten','Sleuf aanvullen en testen met water']]}]},
+{id:'opwekking',cat:'m',n:'Opwekking',i:'☀️',L:[
+ {n:'Vier zonnepanelen',d:'Je eerste eigen stroom. De energierekening daalt.',c:[4,240,2],w:3,r:{meterkast:2},g:1,opw:4,
+  t:['k','Welk dakvlak geeft de meeste opbrengst?',['Op het zuiden, schuin en vrij van schaduw','Daar valt het meeste zonlicht.'],['Op het noorden, daar blijven panelen koel','Koel is fijn, maar zonder zon is er weinig opbrengst.'],['Achter de schoorsteen, uit het zicht','Schaduw op één paneel remt de hele rij.']]},
+ {n:'Twaalf zonnepanelen',d:'Genoeg voor een groot deel van je verbruik.',c:[6,420,2],w:2,r:{meterkast:3},g:1,opw:10,t:['b','s',5,'omvormer','meterkast']},
+ {n:'Windmolen en thuisbatterij',d:'Ook stroom als het donker is.',c:[7,600,3],w:3,g:3,opw:16,
+  t:['p','Koppel elk onderdeel aan wat het doet.',[['Zonnepaneel','Wekt gelijkstroom op uit licht'],['Omvormer','Maakt er wisselstroom van'],['Thuisbatterij','Bewaart stroom voor de avond'],['Windmolen','Levert stroom bij wind, ook in het donker']]]}]},
+{id:'garage',cat:'m',n:'Garage',i:'🚗',L:[
+ {n:'Carport en fietsenstalling',d:'Droog je fiets pakken.',c:[6,60,2],w:2,
+  t:['v','Bouw de carport. In welke volgorde?',['Palen stellen in beton','Liggers waterpas monteren','Dakplaten op afschot leggen','Goot aansluiten','Fietsbeugels vastzetten']]},
+ {n:'Garage met werkbank',d:'Een eigen plek om te maken en te repareren. Met stroom en licht is het ook een plek voor muziek.',c:[9,280,3],w:3,r:{meterkast:2},g:1,t:['b','s',5,'meterkast','werkbank']},
+ {n:'Laadpaal',d:'Thuis laden, het liefst op eigen stroom.',c:[4,450,2],w:3,r:{meterkast:3},g:3,kw:3,
+  t:['k','Laadpaal en warmtepomp draaien tegelijk. Wat houdt de hoofdzekering heel?',['Load balancing: de laadpaal laadt rustiger als het huis veel vraagt','De paal past zich aan het verbruik in huis aan.'],['Een zwaardere stekker','De stekker verandert de aansluiting van het huis niet.'],['Een langere laadkabel','De lengte van de kabel verandert het vermogen niet.']]}]},
+{id:'slaapkamer',cat:'m',n:'Slaapkamers',i:'🛏️',inn:1,L:[
+ {n:'Een echt bed',d:'Goed slapen is de basis van je dag.',c:[4,40,1],w:4,
+  t:['k','Wat helpt het meest voor goede slaap?',['Donker, stil, koel en frisse lucht','Zo herstelt je lichaam het best.'],['Een warme kamer met de ramen dicht','Warmte en weinig zuurstof maken je slaap onrustig.'],['Fel licht tot je in slaap valt','Fel licht houdt je juist wakker.']]},
+ {n:'Eigen slaapkamer',d:'Een deur die dicht kan: rust en privacy.',c:[6,120,2],w:4,r:{onderdak:3},
+  t:['p','Koppel elk onderdeel aan wat het oplevert.',[['Verduistering','Houdt ochtendlicht buiten'],['Ventilatierooster','Voert CO₂ af terwijl je slaapt'],['Thermostaatkraan','Houdt de kamer rond 17 °C'],['Stopcontact bij het bed','Voor leeslamp en lader']]],q:'Een nieuwe kamer vraagt ook licht, warmte en frisse lucht.'},
+ {n:'Tweede slaapkamer',d:'Een eigen kamer voor een gezinslid of logé.',c:[8,260,3],w:3,r:{verlichting:2,verwarming:3},
+  t:['g','De nieuwe kamer krijgt extra apparaten. Verdeel ze over 2 groepen van maximaal 3680 W.',2,[['Strijkijzer',2400],['Elektrische kachel',2000],['Haardroger',1600],['Stofzuiger',1000],['Leeslampen',100],['Laptop',90]]]}]},
+{id:'kelder',cat:'m',n:'Kelder',i:'🗝️',L:[
+ {n:'Droge kruipruimte',d:'Een droge onderkant houdt het hele huis fris.',c:[4,50,2],w:1,
+  t:['k','De kruipruimte is vochtig. Wat pak je aan?',['Bodem afdekken en zorgen voor ventilatie-openingen','Minder verdamping en het vocht kan weg.'],['Alle openingen dichtmaken','Het vocht blijft dan onder je vloer hangen.'],['Een warme lamp laten branden','Warmte laat nog meer vocht verdampen.']]},
+ {n:'Voorraadkelder',d:'Koel en donker: je voorraad blijft lang goed.',c:[7,160,2],w:2,r:{ventilatie:1},
+  t:['v','Bouw de kelder. In welke volgorde?',['Wanden waterdicht maken','Vloer storten op folie','Trap en luik plaatsen','Ventilatie aanbrengen','Stellingen neerzetten']]},
+ {n:'Hobbykelder',d:'Een plek voor muziek, sport of knutselen.',c:[6,260,2],w:3,r:{verlichting:2},g:1,t:['b','s',5,'meterkast','kelder']}]},
+{id:'zolder',cat:'m',n:'Zolder',i:'🧳',L:[
+ {n:'Opbergzolder met vlizotrap',d:'Spullen uit het zicht, ruimte in huis.',c:[5,70,2],w:1,
+  t:['v','Maak de zolder bereikbaar. In welke volgorde?',['Sparing in het plafond maken','Raveling aanbrengen','Vlizotrap inhangen en vastzetten','Zoldervloer leggen','Luik afwerken']]},
+ {n:'Geïsoleerd dak',d:'De zolder wordt een ruimte waar je kunt zijn.',c:[8,220,2],w:2,
+  t:['k','Warme lucht stijgt op. Wat levert dakisolatie op?',['Minder warmteverlies in de winter en een koelere zolder in de zomer','Het dak is het grootste lek van een huis.'],['Alleen minder geluid van regen','Dat is meegenomen. De grootste winst is warmte.'],['Meer warmteverlies via de vloer','De vloer verandert niet. Het totale verlies daalt.']]},
+ {n:'Logeerkamer met dakkapel',d:'Vrienden en familie kunnen blijven slapen.',c:[9,380,3],w:4,r:{verlichting:2,verwarming:3,ventilatie:2},
+  t:['p','Wat maakt van een zolder een kamer?',[['Dakkapel','Geeft daglicht en stahoogte'],['Radiator','Verwarmt de kamer'],['Ventilatieventiel','Voert frisse lucht aan'],['Rookmelder','Bewaakt de vluchtroute naar beneden']]]}]},
+{id:'woonkamer',cat:'m',n:'Woonkamer',i:'🛋️',inn:1,L:[
+ {n:'Zithoek',d:'Een plek om bij te komen en bezoek te ontvangen.',c:[4,50,1],w:4,
+  t:['k','Waar zet je de bank voor het prettigste gevoel?',['Met zicht op de deur en daglicht van opzij','Overzicht geeft rust, zijlicht is prettig voor je ogen.'],['Met de rug naar de deur','Je ziet dan niet wie er binnenkomt. Dat geeft onrust.'],['Recht onder het ventilatierooster','Daar voel je tocht in je nek.']]},
+ {n:'Televisie',d:'Samen een film kijken.',c:[2,220,1],w:3,r:{meterkast:2,wifi:1},g:1,kw:1,t:['b','d',4,'router','televisie']},
+ {n:'Boekenwand en thuisbioscoop',d:'De kamer waar iedereen graag is. Hier kijk je samen films.',c:[5,300,2],w:3,r:{wifi:2},g:1,kw:2,
+  t:['p','Koppel elk onderdeel aan wat het doet.',[['HDMI-kabel','Brengt beeld en geluid naar het scherm'],['UTP-kabel','Stabiel internet voor streamen'],['Loze leiding','Ruimte voor kabels van later'],['Wandcontactdoos','Stroom op de juiste plek']]]}]},
+{id:'beveiliging',cat:'m',n:'Beveiliging',i:'🔒',L:[
+ {n:'Goed hang- en sluitwerk',d:'Je sluit af en weet dat het goed zit.',c:[2,60,1],w:2,r:{onderdak:1},
+  t:['k','Wat maakt een deur inbraakwerend?',['Een meerpuntssluiting met veiligheidsbeslag','De deur zit dan op meerdere punten vast.'],['Een zwaarder gordijn','Dat houdt blikken tegen, de deur blijft even sterk.'],['Een waarschuwingsbordje','Een bordje houdt een deur niet dicht.']]},
+ {n:'Buitenlamp en videodeurbel',d:'Je ziet wie er voor de deur staat.',c:[2,110,1],w:2,r:{verlichting:1,wifi:1},t:['b','s',4,'schakelaar','buitenlamp']},
+ {n:'Alarmsysteem',d:'Het huis let op als jij er even niet bent.',c:[3,240,2],w:3,r:{wifi:2},g:1,
+  t:['p','Koppel elk onderdeel aan wat het doet.',[['Magneetcontact','Meldt een geopende deur'],['Bewegingsmelder','Ziet beweging in de ruimte'],['Sirene','Schrikt af en waarschuwt'],['Noodaccu','Houdt het systeem aan bij stroomuitval']]]}]},
+{id:'tuin',cat:'m',n:'Tuin',i:'🌳',L:[
+ {n:'Pad en gazon',d:'Het stormhout is opgeruimd. Buiten voelt weer als thuis.',c:[4,20,2],w:3,
+  t:['v','Leg de tuin aan. In welke volgorde?',['Stormhout opruimen','Grond egaliseren','Pad uitzetten en ophogen','Tegels leggen op afschot','Gras inzaaien']]},
+ {n:'Moestuin op regenwater',d:'Eigen groente, begoten met water van je dak.',c:[4,50,2],w:3,r:{hemelwater:2},t:['b','w',4,'regenton','moestuin']},
+ {n:'Terras, vijver en tuinverlichting',d:'Zomeravonden buiten met de buurt.',c:[7,240,3],w:4,r:{verlichting:3},
+  t:['k','Tuinverlichting bij de vijver. Wat kies je?',['Laagspanning van 12 V via een trafo, met grondkabel','Veilig bij water en gemaakt voor buiten.'],['Een verlengsnoer van 230 V door het gras','Water en 230 V gaan slecht samen.'],['Binnenlampen, die zijn goedkoper','Die zijn niet waterdicht.']]}]},
+
+{id:'laadplek',cat:'b',n:'Veilige laadplek',i:'🔌',L:[
+ {n:'Laadplek voor de buurt',d:'Buren laden telefoons, fietsen en gereedschap op jouw zonnestroom.',bel:'De buren betalen voortaan € 15 extra per klus in de buurt.',c:[5,120,2],w:4,r:{meterkast:2,opwekking:1},
+  t:['g','De buurt sluit van alles aan. Verdeel het over 2 groepen van maximaal 3680 W.',2,[['Waterkoker',2000],['Bouwdroger',1800],['Koffiezetter',1500],['E-bikeladers',800],['Accu-opladers',600],['Koelkast',200],['Telefoons',100]]]}]},
+{id:'buurtwater',cat:'b',n:'Wateropvang',i:'🪣',L:[
+ {n:'Regenwater opvangen voor de buurt',d:'Een gedeelde tank: water voor moestuinen en schoonmaak.',bel:'De buren betalen voortaan € 25 extra per klus in de buurt.',c:[6,80,2],w:4,r:{hemelwater:2},t:['b','w',5,'daken','buurttank']}]},
+{id:'buurthuis',cat:'b',n:'Buurthuis',i:'🏡',L:[
+ {n:'Het buurthuis verwarmen',d:'Een warme plek waar de buurt samenkomt.',bel:'Elke ochtend leggen de buren 3 extra stapels materiaal op je erf.',c:[7,200,3],w:4,r:{verwarming:3},
+  t:['k','Het buurthuis is groot en wordt af en toe gebruikt. Wat past?',['Snel opwarmende radiatoren of luchtverwarming met een klokprogramma','Warm als er mensen zijn, zuinig als het leeg is.'],['Vloerverwarming die je een uur van tevoren aanzet','Vloerverwarming reageert traag, na een uur is het nog koud.'],['Elke dag continu vol aan','Je verwarmt dan vooral een lege zaal.']]}]}
+];
+const BYID={};UP.forEach(u=>BYID[u.id]=u);
+const BUIS={w:['Waterleiding','#3a9bdc'],s:['Stroomkabel','#f2b632'],l:['Luchtkanaal','#25a3a0'],r:['Afvoer','#9a7b5b'],d:['Datakabel','#8e6fd1'],c:['Cv-leiding','#e8664a']};
+const STOR=[
+{id:'dief',ramp:1,als:s=>(s.up.beveiliging||0)<1,voork:'beveiliging',i:'🔓',n:'Er is ingebroken',d:'Vannacht is er iemand in je schuur geweest. Er is voor € 25 aan gereedschap weg.',geld:25,t:['k','Hoe maak je het een inbreker lastig?',['Goed hang- en sluitwerk en een buitenlamp met sensor','Een inbreker zoekt een makkelijk doelwit. Sloten en licht schrikken af.'],['Een reservesleutel onder de deurmat','Daar kijkt een inbreker als eerste.'],['Het raam op een kier voor frisse lucht','Een open raam is een uitnodiging.']]},
+{id:'schimmel',ramp:1,als:s=>(s.up.onderdak||0)>=2&&(s.up.ventilatie||0)<2,voork:'ventilatie',i:'🍄',n:'Schimmel op de muur',d:'In de hoek van de kamer groeien zwarte vlekjes. Vochtige lucht blijft binnen hangen.',t:['k','Hoe pak je schimmel echt aan?',['De vlekken schoonmaken en het vocht afvoeren met ventilatie','Schimmel groeit waar vocht blijft hangen. Weg met het vocht, weg met de schimmel.'],['Er een kast voor zetten','Achter de kast blijft het nog vochtiger.'],['Overschilderen met gewone muurverf','De schimmel groeit door de verf heen.']]},
+{id:'stroom',ramp:1,als:s=>(s.up.meterkast||0)>=1&&(s.up.opwekking||0)<3,voork:'opwekking',i:'🔌',n:'Stroomuitval',d:'Na een onweersbui is de stroom in de hele straat uitgevallen. Het huis is donker.',t:['k','Wat houdt je huis draaiende als het net uitvalt?',['Zonnepanelen met een thuisbatterij en noodstroomfunctie','De batterij bewaart zonnestroom en springt bij als het net wegvalt.'],['Zonnepanelen zonder batterij','Die schakelen bij stroomuitval vanzelf uit. Zo is het veilig voor monteurs die aan het net werken.'],['Alle groepen in de meterkast uit en aan zetten','Het probleem zit buiten in het net, niet in jouw meterkast.']]},
+{id:'overlast',ramp:1,als:s=>(s.up.hemelwater||0)<2,voork:'hemelwater',i:'🌊',n:'Wateroverlast',d:'Na een hoosbui staat het erf blank. Het water stroomt bijna naar binnen.',t:['k','Hoe voorkom je dit de volgende keer?',['Dakwater opvangen in een regenton met een overloop naar de tuin','Het regenwater krijgt een eigen plek in plaats van je erf.'],['De dakgoot weghalen','Dan valt al het water direct naast je huis.'],['Een drempel van karton bij de deur','Karton is in een paar minuten doorweekt.']]},
+{id:'filter',i:'💨',d:'De ventilatie maakt herrie en de lucht voelt muf.',r:{ventilatie:2},n:'Het ventilatiefilter zit vol',t:['k','De lucht voelt muf en de ventilator maakt meer geluid. Wat doe je?',['Filter schoonmaken of vervangen en het in de kalender zetten','Schone filters: frisse lucht en een stille ventilator.'],['De ventilator een stand hoger zetten','Meer geluid en verbruik, het filter blijft vol.'],['Het toevoerrooster dichtschuiven','Dan komt er nog minder verse lucht binnen.']]},
+{id:'sifon',i:'💧',d:'Onder de wastafel staat een plas water.',r:{badkamer:2},n:'De sifon lekt',t:['v','Verhelp de lekkage. In welke volgorde?',['Emmer eronder zetten','Wartels losdraaien','Sifon schoonmaken en ringen controleren','Sifon terugplaatsen en handvast aandraaien','Kraan open en controleren op druppels']]},
+{id:'groep',i:'⚡',d:'In een deel van het huis is de stroom weg.',r:{meterkast:1,verlichting:1},n:'Een groep valt uit',t:['k','De aardlekschakelaar slaat af zodra de waterkoker aangaat. Wat doe je?',['Alle apparaten van de groep halen en ze één voor één terug aansluiten','Zo vind je welk apparaat de storing geeft.'],['De schakelaar vastzetten met tape','De beveiliging is er om jou te beschermen.'],['Een zwaardere zekering plaatsen','De kabel wordt dan te warm.']]},
+{id:'druk',i:'🌡️',d:'De ketel geeft een foutmelding en de radiatoren blijven koud.',r:{verwarming:2},n:'De cv-druk is gezakt',t:['v','Vul de installatie bij. In welke volgorde?',['Ketel uitzetten','Vulslang ontluchten en aansluiten','Bijvullen tot 1,5 à 2 bar','Radiatoren ontluchten','Druk nog eens controleren']]},
+{id:'goot',i:'🌧️',d:'Bij elke bui klettert het water over de rand van de goot.',r:{hemelwater:1},n:'De dakgoot loopt over',t:['b','w',4,'dakgoot','regenpijp']},
+{id:'wifi',i:'📶',d:'Het internet valt steeds weg.',r:{wifi:1},n:'Het internet hapert',t:['k','Het internet valt steeds weg. Waar begin je?',['Stap voor stap kijken waar het stopt: modem, router of kabel','Meten is weten.'],['Direct een nieuwe router kopen','Misschien ligt het aan een kabel van twee euro.'],['Alle kabels tegelijk eruit trekken','Dan weet je straks niet meer wat waar zat.']]},
+{id:'vorst',ramp:1,als:s=>(s.up.water||0)===2,voork:'water',i:'🥶',d:'Het heeft gevroren. De leiding ligt buiten de warme schil en er komt geen water meer uit de kraan.',n:'Een waterleiding is bevroren',t:['k','Er komt geen water uit de kraan na een koude nacht. Wat doe je?',['Hoofdkraan dicht, rustig ontdooien met warme doeken en daarna isoleren','Langzaam ontdooien houdt de leiding heel.'],['Snel ontdooien met een gasbrander','Door de hitte kan de leiding scheuren of het hout vlam vatten.'],['Afwachten met de kraan open','Bij een scheur staat straks alles blank.']]},
+{id:'rook',i:'🚨',d:'Elke minuut klinkt er een piepje.',r:{brand:1},n:'De rookmelder piept',t:['k','De rookmelder geeft elke minuut een piepje. Wat doe je?',['Batterij vervangen en de melder testen','Het piepje is de melding dat de batterij leeg raakt.'],['De melder van het plafond halen','Dan word je bij rook niet meer gewaarschuwd.'],['Tape over de luidspreker plakken','Je hoort hem dan ook niet bij brand.']]}
+];
+const CHARS=[
+{n:'Noor',c:'#FF8A65',h:'#5a3825',sk:'#e8bf9c',br:'#34455e',hs:0,e:'🎉',wens:'wil vrienden kunnen uitnodigen',kar:'Sociaal en vrolijk. Voelt zich thuis als er mensen over de vloer komen.',droom:{id:'woonkamer',l:3,t:'Een thuisbioscoop waar Noor vrienden kan uitnodigen'},vr:1,doel:{woonkamer:3}},
+{n:'Sam',c:'#1f9aa0',h:'#3a2a20',sk:'#d9a67e',br:'#3b3f46',hs:1,e:'😴',wens:'wil eindelijk rustig slapen',kar:'Rustig en precies. Laadt op in stilte en frisse lucht.',droom:{id:'domotica',l:2,t:'Een slaapscène die Sam elke avond rust geeft'},doel:{domotica:2,slaapkamer:1}},
+{n:'Imani',c:'#8e6fd1',h:'#1c1614',sk:'#8a5a3c',br:'#2d3a52',hs:2,e:'🎸',wens:'wil een plek om muziek te maken',kar:'Creatief en ondernemend. Heeft ruimte nodig om te maken.',droom:{id:'garage',l:2,t:'Een muziekhoek in de garage voor Imani'},doel:{garage:2}},
+{n:'Daan',c:'#f2b632',h:'#a5673f',sk:'#f0cdae',br:'#4a5568',hs:3,e:'🧸',wens:'zorgt voor een jonger zusje',kar:'Zorgzaam en praktisch. Denkt eerst aan een ander.',droom:{id:'slaapkamer',l:3,t:'Een eigen slaapkamer voor het zusje van Daan'},zus:{c:'#e86a8a',h:'#a5673f',sk:'#f0cdae',br:'#5a6b8a',hs:0},doel:{slaapkamer:3}}
+];
+const HFD=[
+{n:'Een plek om te schuilen',d:'Maak je hutje veilig en droog.',doel:'Onderdak: deur en dak op orde',ids:['onderdak'],ok:s=>s.up.onderdak>=2,b:[20,4]},
+{n:'Licht en stroom',d:'Licht in huis vraagt om een passende meterkast.',doel:'Meterkast aangesloten en het eerste licht aan',ids:['meterkast','verlichting'],ok:s=>s.up.meterkast>=1&&s.up.verlichting>=1,b:[40,5]},
+{n:'Frisse lucht en water',d:'Lucht moet erin én eruit. Water komt tot in huis.',doel:'Mechanische ventilatie en water in huis',ids:['ventilatie','water'],ok:s=>s.up.ventilatie>=2&&s.up.water>=2,b:[60,6]},
+{n:'Warmte en comfort',d:'Bron, afgifte en regeling moeten bij elkaar passen.',doel:'Warmte in elke ruimte (radiatoren)',ids:['verwarming','water','meterkast'],ok:s=>s.up.verwarming>=3,b:[80,8]},
+{n:'Een kamer die bij iemand past',d:'Maak de wens van je bewoner waar.',doel:'★ Maak de droomwens van je bewoner waar',ids:'wens',ok:s=>wensOk(s),b:[120,8]},
+{n:'Alles werkt. Blijft dat zo?',d:'Een installatie vraagt aandacht, ook na de aanleg.',doel:'Onderhoudskalender gemaakt en 2 storingen opgelost',ids:['onderhoud'],ok:s=>s.up.onderhoud>=1&&s.opgelost>=2,b:[150,8]},
+{n:'Samen sterker',d:'De buurt heeft na de storm ook hulp nodig.',doel:'Drie buurtprojecten klaar',ids:['laadplek','buurtwater','buurthuis','opwekking','hemelwater'],ok:s=>(s.up.internet||0)>=0&&s.up.laadplek>=1&&s.up.buurtwater>=1&&s.up.buurthuis>=1,b:[200,10]},
+{n:'Van hutje naar villa',d:'Bouw door tot je huis een villa is.',doel:'Je huis is een villa',ok:s=>stageOf(s)>=3,b:[0,0]}
+];
+function wensOk(s){const d=CHARS[s.ch].doel;return Object.keys(d).every(k=>(s.up[k]||0)>=d[k]);}
+function totaal(s){let t=0;for(const u of UP)t+=s.up[u.id]||0;return t;}
+function stageOf(s){const t=totaal(s);return t>=46?3:t>=20?2:t>=6?1:0;}
+const STNAAM=['hutje','huisje','woning','villa'];
+
+function plek(id,S){const st=stageOf(S),D=HD[st],hw=D.w/2,hd=D.d/2,H=D.h,lx=-hw-(st===3?4.6:0),l=S.up[id]||0;
+  const P={meterkast:[1,1.5,hd-.3,1],internet:[1,1.5,hd-.3,1],water:[hw+2.2,1.3,hd+2.6],riool:[hw+1.4,.5,hd+1.4],onderdak:[0,2.3,hd+.4],ventilatie:l<1?[hw+.2,1.6,0]:[hw*.35,1,-hd+.4,1],wc:l<1?[lx-3.2,2.3,-hd-1.6]:[hw-.45,1,.1,1],badkamer:[hw-.65,1,hd-.9,1],verwarming:[-.15,1.3,-hd+.5,1],keuken:[hw-1,1.3,-hd+.5,1],waterb:l<2?[2.05,1,hd-.3,1]:[hw+.6,.6,hd-1.3],afval:[-hw+.5,1.3,hd+.6],brand:[.6,1.1,hd-.3,1],verlichting:[0,1.8,0,1],wifi:[1.5,1,hd-.3,1],domotica:[-.75,1.1,hd-.2,1],hemelwater:[hw+.4,H*.7,hd+.4],opwekking:l<2?[hw*.5,H+D.rh*.7,hd*.5]:[lx-6,5,-hd-5],garage:[hw+2.8,2.7,1],slaapkamer:[-hw+.75,1,-hd+1.2,1],kelder:[lx-.5,.8,hd-1],zolder:[-hw*.5,H+D.rh*.8,hd*.5],woonkamer:[-hw+1.2,1,hd-1,1],beveiliging:[.8,2.4,hd+.3],tuin:l<1?[-2.5,.8,hd+5]:l<2?[lx-2.6,.8,hd+3.2]:[hw+3,1,hd+4.5],laadplek:[-10.5,2.8,-1.5],buurtwater:[-22.5,3.4,-2],buurthuis:[-17,5.6,-6]};
+  return P[id]||null;}
+const BUURTKLUS=['repareert een lekkende kraan','hangt een dakgoot terug','sluit een stopcontact aan','ontlucht de radiatoren','maakt een verstopte afvoer vrij','zet een rookmelder op zijn plek','stelt een cv-ketel af','vervangt een kapotte schakelaar'];
+
+
+/* ---------- 3D-wereld: erf, huis, inrichting, buurt ---------- */
+/* materialen: 1 gras 2 stuc 3 baksteen 4 dakpan 5 hout 6 asfalt 7 glas 8 blad 9 water 10 tegel 11 aarde 12 metaal 13 wolk 14 vloer 15 zacht */
+const HD=[
+ {w:3.2,d:3,h:2.2,rh:.7,fl:1,wall:'#8f6f4c',wm:5,roof:'#6f6c68',floor:'#8f7551',dist:14,ty:1},
+ {w:5.6,d:4.6,h:2.6,rh:1.5,fl:1,wall:'#cfa57c',wm:3,roof:'#b5523c',floor:'#c9a877',dist:17,ty:1.3},
+ {w:8,d:6,h:5.2,rh:1.9,fl:2,wall:'#b26c52',wm:3,roof:'#3f4852',floor:'#cfae7e',dist:23,ty:2.2},
+ {w:10,d:7,h:5.4,rh:2.1,fl:2,wall:'#f4efe4',wm:2,roof:'#2f3d4a',floor:'#d6b888',dist:28,ty:2.4}
+];
+const BUURT=[[-15,-13,.3,'#c79a74','#a8503c'],[-3,-17,-.1,'#b9735a','#3f4852'],[9,-16,.15,'#d2b08a','#8a4a3a'],[20,-10,-.5,'#c2876a','#4a4f58'],[-24,-2,.9,'#cdbfa6','#7a4b3c'],[-9,25,3.1,'#b9735a','#3f4852'],[8,26,3.2,'#d2b08a','#a8503c'],[23,24,2.8,'#c79a74','#4a4f58']];
+const BOMEN=[[-9,-8,1.1],[7,-9,1.3],[14,-3,1],[-13,3,1.2],[-7,-20,1.4],[15,-21,1.2],[26,-16,1.5],[-28,-12,1.3],[-30,8,1.2],[18,8,1],[-17,21,1.3],[0,23,1.1],[16,21,1.2],[30,4,1.4],[-21,-22,1.5],[3,-25,1.3],[36,-24,1.6],[-38,-20,1.5],[-36,22,1.4],[34,22,1.3]];
+function buildStatic(S,open){
+  const M=new Mesh(),b=(x,y,z,w,h,d,c,o)=>box(M,x,y,z,w,h,d,hex(c),o),u=id=>S.up[id]||0;
+  const tb=(a,e,r0,r1,c,o)=>tube(M,a,e,r0,r1,hex(c),o),sp=(x,y,z,rx,ry,rz,c,o)=>sphere(M,x,y,z,rx,ry,rz,hex(c),o);
+  const st=stageOf(S),D=HD[st],w=D.w,d=D.d,hw=w/2,hd=d/2,H=D.h,hr=hd+.3,ang=Math.atan2(D.rh,hr);
+  const LIT='#ffdc96',WIT='#fbfaf5',ST=S.stor||[],lv=ST.indexOf('stroom')>=0?0:u('verlichting'),ID=xf(0,0,0,0,0);
+  /* ramen en deuren met kozijn */
+  const raam=(T,ry,lx,ly,lz,f,ww,hh,em,c)=>{const s=f===0?[0,1]:f===3?[0,-1]:f===1?[1,0]:[-1,0],sd=f===1||f===2;
+    const P=(dd,dy,w2,h2,t,col,o)=>{const p=T(lx+s[0]*dd,ly+dy,lz+s[1]*dd);box(M,p[0],p[1],p[2],sd?t:w2,h2,sd?w2:t,hex(col),Object.assign({ry:ry},o));};
+    P(.03,-.06,ww+.16,hh+.12,.06,WIT);P(.05,0,ww,hh,.06,em?(c||LIT):'#5d8296',{em:em,m:7});P(.075,hh/2-.025,ww,.05,.03,WIT);P(.075,0,.05,hh,.03,WIT);P(.1,-.13,ww+.3,.07,.2,'#d9d4c8');};
+  const deur=(T,ry,lx,lz,col)=>{const P=(dx,dy,dz,w2,h2,t,c,o)=>{const p=T(lx+dx,dy,lz+dz);box(M,p[0],p[1],p[2],w2,h2,t,hex(c),Object.assign({ry:ry},o));};
+    P(0,0,.03,1.08,2.08,.06,WIT);P(0,0,.06,.92,2,.06,col);P(0,1.25,.095,.5,.5,.02,'#9cc0d0',{m:7});P(0,0,.35,1.4,.1,.6,'#b9b4a8',{m:10});
+    const h=T(lx+.33,1,lz+.12);sp(h[0],h[1],h[2],.045,.045,.045,'#d8c070',{m:12,seg:6});};
+  /* ---- landschap ---- */
+  M.m=1;b(0,-.6,0,700,.6,700,'#6fa35c',{nb:1});M.m=0;
+  [[-120,-150,70,26],[40,-170,90,30],[170,-80,70,24],[-180,-20,60,22],[150,120,80,26],[-110,150,80,24],[20,190,70,22]].forEach(q=>sp(q[0],-8,q[1],q[2],q[3],q[2],'#6a9a5c',{m:8,seg:14}));
+  [[-60,44,-90,11],[30,50,-110,13],[95,42,-40,10],[-110,46,10,12],[70,48,80,12],[-40,45,110,11]].forEach((q,i)=>{sp(q[0],q[1],q[2],q[3],q[3]*.34,q[3]*.7,'#ffffff',{m:13,seg:10});sp(q[0]+q[3]*.8,q[1]-.6,q[2]+2,q[3]*.7,q[3]*.26,q[3]*.5,'#ffffff',{m:13,seg:10});sp(q[0]-q[3]*.7,q[1]-.3,q[2]-2,q[3]*.6,q[3]*.24,q[3]*.5,'#ffffff',{m:13,seg:10});});
+  const lotW=w+12+(st===3?9:0),lotD=d+14,lotZ=3+(d+15)/2-lotD/2-.4,tn=u('tuin');
+  b(0,0,lotZ,lotW,.03,lotD,tn?'#7fb866':'#9c8a6c',{nb:1,m:tn?1:11});
+  b(0,0,14.5,700,.05,3.6,'#4f555e',{nb:1,m:6});for(let i=-20;i<=20;i++)b(i*4,.02,14.5,1.6,.05,.12,'#e8e2d0',{nb:1});
+  b(0,0,12.3,700,.12,.9,'#bdb7aa',{nb:1,m:10});b(0,0,16.75,700,.12,.9,'#bdb7aa',{nb:1,m:10});
+  [-14,6,26].forEach(x=>{tb([x,0,12.4],[x,4.2,12.4],.07,.05,'#3d444c',{m:12,n:8});tb([x,4.2,12.4],[x,4.3,13.4],.04,.04,'#3d444c',{m:12,n:6});sp(x,4.2,13.4,.2,.12,.2,'#fff1c0',{em:.95,seg:8});});
+  const loof=(x,z,s,k)=>{tb([x,0,z],[x+.12*s,2.3*s,z],.24*s,.13*s,'#6b5038',{m:5,n:8});tb([x+.1*s,1.8*s,z],[x+.9*s,2.7*s,z+.3*s],.09*s,.05*s,'#6b5038',{m:5,n:6});
+    const cs=['#4d8c48','#5b9a50','#447c43'];[[0,3.2,0,1.55],[.95,2.8,.35,1.15],[-.85,2.9,-.4,1.2],[.1,2.7,.95,1.05],[-.2,4,-.1,1.05],[.3,2.9,-.9,1]].forEach((q,i)=>sp(x+q[0]*s,q[1]*s,z+q[2]*s,q[3]*s,q[3]*s*.85,q[3]*s,cs[(i+k)%3],{m:8,bump:.13,seg:9}));};
+  const den=(x,z,s)=>{tb([x,0,z],[x,1.4*s,z],.17*s,.12*s,'#5d4631',{m:5,n:8});[[.9,1.6,2],[2,1.3,1.8],[3,1,1.6],[3.9,.65,1.5]].forEach((q,i)=>tb([x,q[0]*s,z],[x,(q[0]+q[2])*s,z],q[1]*s,0,i%2?'#3a6f45':'#33653f',{m:8,n:11}));};
+  BOMEN.forEach((t,i)=>i%3===1?den(t[0],t[1],t[2]):loof(t[0],t[1],t[2],i));
+  const struik=(x,z,s,c)=>{sp(x,.35*s,z,.6*s,.45*s,.6*s,c||'#4f8f4a',{m:8,bump:.15,seg:8});};
+  if(S.dag<4&&!tn)[[4,6.5,1.1],[-4.5,5,.8],[2,9.5,.9]].forEach(p=>tb([p[0],.02,p[1]],[p[0],.045,p[1]],p[2],p[2],'#5f8296',{m:9,n:14}));
+  /* buurt */
+  BUURT.forEach((h,i)=>{
+    const T=xf(h[0],0,h[1],0,h[2]),lit=S.dag>2+i%4,e=lit?.95:0;
+    b(h[0],0,h[1],5,2.7,4.2,h[3],{ry:h[2],m:3});b(h[0],0,h[1],5.08,.3,4.28,'#6e6a64',{ry:h[2]});gable(M,h[0],2.7,h[1],5.6,4.9,1.7,hex(h[4]),hex(h[3]),h[2],4,3);
+    raam(T,h[2],-1.4,1,2.1,0,1,1.1,e);raam(T,h[2],1.4,1,2.1,0,1,1.1,e);raam(T,h[2],0,1,-2.1,3,1.2,1.1,e);raam(T,h[2],2.5,1,0,1,1,1.1,e);raam(T,h[2],-2.5,1,0,2,1,1.1,e);
+    deur(T,h[2],0,2.1,['#2f5d50','#7a3b2e','#2f4a5c','#5a4632'][i%4]);
+    const c=T(-1.2,0,-.8);b(c[0],3.3,c[2],.5,1.3,.5,'#8d5a44',{m:3});const g=T(2.9,0,3);struik(g[0],g[2],1);const g2=T(-2.9,0,3);struik(g2[0],g2[2],.8,'#5b9a50');
+  });
+  /* buurthuis + projecten */
+  {const ry=.5,T=xf(-17,0,-6,0,ry),on=u('buurthuis'),e=on?1.6:0;
+   b(-17,0,-6,7.5,3.4,5.5,'#e8dcc6',{ry:ry,m:2});b(-17,0,-6,7.6,.35,5.6,'#6e6a64',{ry:ry});gable(M,-17,3.4,-6,8.3,6.2,1.9,hex('#1f6f78'),hex('#e8dcc6'),ry,4,2);
+   [-2.4,2.4].forEach(x=>raam(T,ry,x,1,2.75,0,1.4,1.5,e));deur(T,ry,0,2.75,'#1f6f78');raam(T,ry,3.75,1,0,1,1.6,1.5,e);
+   if(on){const p=T(2.5,0,0);b(p[0],3.6,p[2],.55,2.1,.55,'#8d5a44',{m:3});}}
+  if(u('laadplek')){[-1,1].forEach(s=>tb([-10.5+s*1.5,0,-1.5],[-10.5+s*1.5,2.4,-1.5],.07,.07,'#555d66',{m:12,n:8}));b(-10.5,2.35,-1.5,3.8,.1,2.3,'#1d2f4f',{rx:.2,m:12});b(-10.5,0,-1.5,.5,1.25,.3,'#f4f4f4');b(-10.5,.9,-1.33,.3,.15,.04,'#25e0d0',{em:1.9});}
+  if(u('buurtwater')){tb([-22.5,0,-2],[-22.5,2.6,-2],1.5,1.5,'#3a8fb8',{m:12,n:18});tb([-22.5,2.6,-2],[-22.5,2.95,-2],1.55,.2,'#2f6f8f',{m:12,n:18});}
+  /* ---- het huis ---- */
+  const t=.16,wh=open?.75:H,WM=D.wm;
+  b(0,0,0,w,.08,d,D.floor,{m:u('verwarming')>=4?10:14});
+  M.m=WM;
+  b(0,0,-hd+t/2,w,wh,t,D.wall);b(-hw+t/2,0,0,t,wh,d,D.wall);b(hw-t/2,0,0,t,wh,d,D.wall);
+  const dw=1;b(-(hw+dw/2)/2,0,hd-t/2,hw-dw/2,wh,t,D.wall);b((hw+dw/2)/2,0,hd-t/2,hw-dw/2,wh,t,D.wall);
+  M.m=0;
+  if(!open){
+    b(0,2,hd-t/2,dw,H-2,t,D.wall,{m:WM});
+    if(st)b(0,0,0,w+.07,.32,d+.07,'#6e6a64',{nb:1});
+    if(u('onderdak'))deur(ID,0,0,hd-.02,st>1?'#1f5f68':st?'#7a3b2e':'#6b4a2c');else b(0,0,hd-.06,.9,1.95,.04,'#2a2019');
+    let wi=0;const win=(lx,ly,lz,f,ww)=>{const on=lv>=2||(lv===1&&wi===0),cnd=lv===0&&wi===0;wi++;raam(ID,0,lx,ly,lz,f,ww||1,st?1.2:.8,on?.95:cnd?.35:0,cnd?'#ffb866':LIT);};
+    for(let f=0;f<D.fl;f++){const y=(st?.95:1)+f*2.6;
+      if(st>0||f>0)win(-w*.28,y,hd,0,st>1?1.3:1);win(st?w*.28:1.03,y,hd,0,st>1?1.3:st?1:.8);
+      if(f>0)win(0,y,hd,0);
+      win(hw,y,st?-d*.22:0,1);if(st)win(hw,y,d*.22,1);
+      win(-hw,y,0,2);win(0,y,-hd,3,1.4);
+    }
+    const rc=u('onderdak')>=2?D.roof:'#77736a';
+    gable(M,0,H,0,w+.6,d+.6,D.rh,hex(rc),hex(D.wall),0,st?4:12,WM);
+    tb([-hw-.32,H+D.rh,0],[hw+.32,H+D.rh,0],.08,.08,rc,{n:7,capA:1,m:12});
+    [1,-1].forEach(s=>b(0,H-.1,s*(hr+.02),w+.62,.14,.05,st?WIT:'#5d4a36'));
+    if(u('onderdak')<2){b(w*.2,H+D.rh*.45,hr*.45,1.2,.04,1,'#3a6ea5',{rx:ang});}
+    const roofY=f=>H+D.rh*(1-f)+.04;
+    if(u('verwarming')>=1){b(-w*.27,H+D.rh*.3,-hd*.45,.55,D.rh*.95,.55,'#8d5a44',{m:3});b(-w*.27,H+D.rh*1.25,-hd*.45,.68,.08,.68,'#5d5d5d');}
+    if(u('ventilatie')>=2){tb([w*.3,H+D.rh*.45,-hd*.5],[w*.3,H+D.rh*.45+.8,-hd*.5],.13,.13,'#b0bec5',{m:12,n:10});tb([w*.3,H+D.rh*.45+.8,-hd*.5],[w*.3,H+D.rh*.45+.9,-hd*.5],.2,.2,'#8e989e',{m:12,n:10});}
+    if(u('wifi')>=1){tb([hw-.2,H+D.rh*.02,0],[hw-.2,H+D.rh+.9,0],.025,.02,'#555d66',{m:12,n:6});sp(hw-.2,H+D.rh+.93,0,.07,.07,.07,'#25e0d0',{em:1.9,seg:6});}
+    const pan=(x,f,back)=>{b(x,roofY(f),(back?-1:1)*hr*f,.84,.05,1.27,'#c9d0d6',{rx:back?-ang:ang,m:12});b(x,roofY(f)+.03,(back?-1:1)*hr*f,.78,.035,1.2,'#16264a',{rx:back?-ang:ang,m:7});};
+    const ow=u('opwekking');
+    if(ow>=1){const xs=ow>=2?[.7,1.6,2.5]:[.9,1.8];xs.forEach(x=>{pan(x*(w/7+.3),.3);pan(x*(w/7+.3),.75);});}
+    if(ow>=2)[-.9,0,.9].forEach(x=>{pan(x,.3,1);pan(x,.75,1);});
+    if(u('zolder')>=3){const z=hr*.5,y=roofY(.5)-.1,x=-w*.25;b(x,y,z,1.5,1.1,1.3,D.wall,{m:WM});b(x,y+1.1,z,1.75,.1,1.55,D.roof,{m:4});raam(xf(x,y,z,0,0),0,0,.2,.65,0,1,.7,lv?.95:0);}
+    else if(u('zolder')>=2)b(-w*.25,roofY(.5),hr*.5,.7,.06,.9,'#9cc7d8',{rx:ang,m:7});
+    if(u('hemelwater')>=1){[1,-1].forEach(s=>tb([-hw-.3,H-.08,s*(hr+.1)],[hw+.3,H-.08,s*(hr+.1)],.08,.08,'#8e989e',{m:12,n:8,capA:1}));tb([hw+.24,0,hr+.05],[hw+.24,H-.1,hr+.05],.05,.05,'#8e989e',{m:12,n:8});}
+    if(u('beveiliging')>=2||lv>=3){b(.8,2.1,hd+.06,.1,.08,.14,'#3d444c');sp(.8,2.05,hd+.2,.1,.1,.1,'#fff3c4',{em:.95,seg:7});}
+    if(u('beveiliging')>=3){b(hw-.1,H-.45,hd+.12,.16,.14,.28,'#2b2b2b');b(hw-.1,H-.4,hd+.27,.05,.05,.02,'#ff4d3d',{em:1.9});}
+    if(st===3){b(0,0,hd+1,w*.5,.14,2,'#c9b592',{m:14});[-1,1].forEach(s=>tb([s*w*.23,.14,hd+1.85],[s*w*.23,2.5,hd+1.85],.09,.08,WIT,{n:10}));b(0,2.5,hd+1,w*.5+.3,.14,2.2,D.roof,{m:4});}
+  }
+  if(st===3){/* zijvleugel */
+    const vx=-hw-2,vh=open?.75:2.8;b(vx,0,.5,4,.08,5,D.floor,{m:14});M.m=WM;b(vx-2+t/2,0,.5,t,vh,5,D.wall);b(vx,0,-2+t/2,4,vh,t,D.wall);b(vx,0,3-t/2,4,vh,t,D.wall);M.m=0;
+    if(!open){b(vx,2.8,.5,4.3,.16,5.3,'#3d4a54');raam(ID,0,vx,.5,3,0,2.8,1.9,lv>=2?.95:0);raam(ID,0,vx-2,.9,.5,2,2,1.3,lv>=2?.95:0);[-1.95,1.95].forEach(s=>b(vx+s,2.96,.5,.05,.55,5.2,'#dfe9ee',{m:7}));b(vx,2.96,3.1,3.9,.55,.05,'#dfe9ee',{m:7});}
+    else{b(vx,.08,.6,2.2,.02,1.6,'#b8604c',{m:15});b(vx,.08,-.9,1.4,.75,.8,'#6b4a32',{m:5});}
+  }
+  /* ---- inrichting (zichtbaar met het dak eraf) ---- */
+  if(open){
+    const y=.08,big=st>=2;
+    const bed=[-hw+.75,-hd+1.2],liv=[-hw+1.15,hd-1.0],kit=[hw-1.0,-hd+.42],bad=[hw-.65,hd-.9],wcp=[hw-.45,st?.1:-.2],met=[1.0,hd-.3],stv=[-.15,-hd+.42];
+    if(big){b(hw-1.75,0,hd/2+.2,t*.7,.75,hd-.9,D.wall,{m:2});b(hw-.9,0,-.55,1.75,.75,t*.7,D.wall,{m:2});b(-hw+1.2,0,-hd+2.55,2.3,.75,t*.7,D.wall,{m:2});b(hw-.92,y,hd/2+.1,1.55,.012,hd-1.2,'#cfd8dc',{m:10});}
+    const bedje=(bx,bz,dk)=>{b(bx,y,bz,.98,.3,2,'#8b5e3c',{m:5});b(bx,y+.3,bz-.98,.98,.55,.06,'#7a5132',{m:5});b(bx,y+.3,bz,.9,.17,1.9,'#f7f4ec',{m:15});b(bx,y+.4,bz+.35,.94,.1,1.2,dk,{m:15});sp(bx,y+.52,bz-.7,.3,.08,.18,'#ffffff',{m:15,seg:8});};
+    const sk=u('slaapkamer');
+    if(!sk){b(bed[0],y,bed[1],.85,.14,1.8,'#b9a98c',{m:15});b(bed[0],y+.14,bed[1]+.3,.8,.05,1,'#7d8a6a',{m:15});}else bedje(bed[0],bed[1],'#1f9aa0');
+    if(sk>=2){b(bed[0]+.78,y,bed[1]-.7,.4,.45,.4,'#8b5e3c',{m:5});tb([bed[0]+.78,y+.45,bed[1]-.7],[bed[0]+.78,y+.6,bed[1]-.7],.03,.03,'#5a4632',{n:6});tb([bed[0]+.78,y+.6,bed[1]-.7],[bed[0]+.78,y+.82,bed[1]-.7],.13,.08,'#ffe9a8',{em:.95,n:10});}
+    if(sk>=3&&st>=1)bedje(bed[0]+(big?0:1.5),bed[1]+(big?2.6:0),'#FF8A65');
+    const wk=u('woonkamer');
+    if(wk>=1){b(liv[0]+.6,y,liv[1]-.2,2,.02,1.5,'#c97f62',{m:15});b(liv[0],y,liv[1],.72,.3,1.6,'#3d6b7d',{m:15});b(liv[0]-.28,y,liv[1],.2,.78,1.6,'#34596a',{m:15});
+      [-.5,0,.5].forEach(k=>sp(liv[0]+.05,y+.36,liv[1]+k,.3,.1,.25,'#4a7d91',{m:15,seg:8}));[-.72,.72].forEach(k=>b(liv[0],y,liv[1]+k,.72,.5,.16,'#34596a',{m:15}));
+      tb([liv[0]+.95,y,liv[1]-.1],[liv[0]+.95,y+.36,liv[1]-.1],.3,.3,'#a8825a',{m:5,n:14});}
+    if(wk>=2){b(liv[0]+1.9,y,liv[1],.35,.45,1.25,'#5a4632',{m:5});b(liv[0]+1.86,y+.5,liv[1],.05,.62,1.05,'#111417');b(liv[0]+1.83,y+.53,liv[1],.02,.56,.99,'#8fd3e8',{em:1.5});}
+    if(wk>=3){b(liv[0]+.6,y,liv[1]+.73,1.7,1.5,.3,'#6b4a32',{m:5});for(let i=0;i<10;i++)b(liv[0]-.1+i%5*.32,y+.42+Math.floor(i/5)*.5,liv[1]+.6,.22,.32,.1,['#FF8A65','#1f9aa0','#f2b632','#8e6fd1','#e8664a'][(i*3)%5]);
+      tb([liv[0]+1.7,y,liv[1]-.95],[liv[0]+1.7,y+.32,liv[1]-.95],.14,.18,'#b0694a',{n:10});sp(liv[0]+1.7,y+.72,liv[1]-.95,.32,.42,.32,'#3f7d4a',{m:8,bump:.2,seg:8});}
+    const kk=u('keuken');
+    if(kk>=1){b(kit[0],y,kit[1],1.1,.86,.6,'#e4dfd2');b(kit[0],y+.86,kit[1],1.14,.05,.64,'#4a4f55',{m:12});b(kit[0],y+.9,kit[1]+.03,.5,.015,.36,'#aeb7bd',{m:12});tb([kit[0],y+.9,kit[1]-.2],[kit[0],y+1.15,kit[1]-.2],.025,.025,'#cfd6da',{m:12,n:6});tb([kit[0],y+1.15,kit[1]-.2],[kit[0],y+1.13,kit[1]-.03],.02,.02,'#cfd6da',{m:12,n:6});}
+    if(kk>=2){b(kit[0]-1.07,y,kit[1],1,.86,.6,'#e4dfd2');b(kit[0]-1.07,y+.86,kit[1],1.04,.05,.64,'#4a4f55',{m:12});b(kit[0]-1.07,y+.91,kit[1],.7,.012,.46,'#0e0f11',{m:7});}
+    if(kk>=3){b(kit[0]-1.97,y,kit[1],.7,1.9,.62,'#dfe5e8',{m:12});b(kit[0]-1.07,y+1.6,kit[1]-.1,.8,.25,.4,'#9aa3a8',{m:12});b(kit[0]-1.07,y+.15,kit[1]+.305,.6,.5,.01,'#16181b',{m:7});}
+    const bk=u('badkamer');
+    if(bk===1){tb([bad[0],y,bad[1]],[bad[0],y+.3,bad[1]],.3,.38,'#9aa3a8',{m:12,n:14,open:1,capA:1});tb([bad[0],y+.24,bad[1]],[bad[0],y+.25,bad[1]],.35,.35,'#6fa8c0',{m:9,n:14});}
+    if(bk>=2){b(bad[0]+.3,y,bad[1]+.55,.5,.7,.38,'#e4dfd2');sp(bad[0]+.3,y+.78,bad[1]+.55,.3,.1,.22,'#ffffff',{seg:10});tb([bad[0]+.3,y+.8,bad[1]+.7],[bad[0]+.3,y+1,bad[1]+.7],.02,.02,'#cfd6da',{m:12,n:6});}
+    if(bk>=3){b(bad[0]+.15,y,bad[1]-.6,.9,.06,.9,'#eef1f2');b(bad[0]-.3,y,bad[1]-.6,.03,1.7,.9,'#bfe3ee',{m:7});tb([bad[0]+.55,y,bad[1]-.6],[bad[0]+.55,y+1.7,bad[1]-.6],.02,.02,'#cfd6da',{m:12,n:6});sp(bad[0]+.45,y+1.7,bad[1]-.6,.12,.03,.12,'#cfd6da',{m:12,seg:8});}
+    if(bk>=4){sp(bad[0]-.2,y+.3,bad[1]+.1,.42,.32,.82,'#ffffff',{seg:12});tb([bad[0]-.2,y+.5,bad[1]+.1],[bad[0]-.2,y+.51,bad[1]+.1],.3,.3,'#9fd3e6',{m:9,n:12});}
+    const wl=u('wc');
+    if(wl>=2){sp(wcp[0]-.05,y+(wl>=3?.42:.3),wcp[1],.26,.2,.2,'#ffffff',{seg:10});if(wl<3)tb([wcp[0]-.05,y,wcp[1]],[wcp[0]-.05,y+.25,wcp[1]],.1,.14,'#ffffff',{n:8});b(wcp[0]+.22,y,wcp[1],.14,wl>=3?1.1:.8,.44,wl>=3?'#d9d2c4':'#ffffff');}
+    const mk=u('meterkast');
+    if(mk>=1){b(met[0],y,met[1],.55,1.3,.22,'#eceff1',{m:12});const n=Math.min(CAP[mk],6);for(let i=0;i<n;i++)b(met[0]-.19+i%3*.19,y+.75+Math.floor(i/3)*.25,met[1]-.12,.1,.14,.03,['#25e0d0','#f2b632','#ff8a65'][i%3],{em:1.9});}
+    if(u('wifi')>=1){b(met[0]+.5,y,met[1],.3,.5,.22,'#5a4632',{m:5});b(met[0]+.5,y+.5,met[1],.24,.05,.16,'#ffffff');sp(met[0]+.5,y+.57,met[1],.03,.03,.03,'#25e0d0',{em:1.9,seg:5});}
+    if(u('domotica')>=1)b(-.75,y+.55,hd-.2,.22,.3,.04,'#1f9aa0',{em:1.7});
+    if(u('waterb')>=1)tb([met[0]+1.05,y,met[1]],[met[0]+1.05,y+.5,met[1]],.11,.11,'#3a9bdc',{m:12,n:10});
+    if(u('waterb')>=2)b(met[0]+1.4,y,met[1],.3,.75,.3,'#e9eef0',{m:12});
+    const vw=u('verwarming');
+    if(vw>=1&&vw<3){tb([stv[0],y+.1,stv[1]],[stv[0],y+.85,stv[1]],.3,.26,'#26282b',{m:12,n:12});b(stv[0],y+.3,stv[1]+.27,.28,.24,.03,'#ff8a3d',{em:1.95});tb([stv[0],y+.85,stv[1]-.05],[stv[0],y+1.6,stv[1]-.05],.07,.07,'#34373b',{m:12,n:8});[-.2,.2].forEach(k=>tb([stv[0]+k,y,stv[1]+.15],[stv[0]+k,y+.12,stv[1]+.15],.03,.03,'#26282b',{n:5}));}
+    if(vw>=2&&vw<5)b(stv[0]+1.1,y+.25,stv[1]-.12,.45,.7,.3,'#ffffff',{m:12});
+    if(vw>=3){const rad=(x,z,rw,rd)=>{b(x,y+.12,z,rw,.55,rd,'#f4f4f4',{m:12});};rad(-hw+.24,.3,.1,.95);rad(hw-.24,-hd+1.5,.1,.95);rad(-1.4,hd-.24,.95,.1);}
+    if(vw>=5){tb([stv[0]+1.1,y,stv[1]],[stv[0]+1.1,y+1.2,stv[1]],.3,.3,'#e9eef0',{m:12,n:14});b(stv[0]+1.65,y,stv[1],.4,.9,.35,'#cfd8dc',{m:12});b(stv[0]+1.65,y+.6,stv[1]+.19,.2,.1,.02,'#25e0d0',{em:1.8});}
+    const vn=u('ventilatie');
+    if(vn>=2){b(hw*.35,y+.2,-hd+.3,.5,.4,.35,vn>=3?'#1f9aa0':'#cfd8dc',{m:12});tb([-hw+.3,y+1,-hd+.26],[hw-.3,y+1,-hd+.26],.07,.07,'#b0bec5',{m:12,n:8,capA:1});tb([hw-.3,y+1,-hd+.3],[hw-.3,y+1,hd-.4],.07,.07,'#b0bec5',{m:12,n:8,capA:1});}
+    if(vn>=3)tb([-hw+.3,y+1,-hd+.3],[-hw+.3,y+1,hd-.4],.07,.07,'#7fd0cc',{m:12,n:8,capA:1});
+    if(u('brand')>=1){tb([.6,.75,hd-.3],[.6,.8,hd-.3],.08,.08,'#ffffff',{n:10});sp(.6,.81,hd-.3,.02,.02,.02,'#ff4d3d',{em:1.9,seg:5});}
+    if(lv>=1){tb([0,y,0],[0,y+.04,0],.17,.15,'#5a4632',{n:10});tb([0,y,0],[0,y+1.3,0],.022,.022,'#5a4632',{n:6});tb([0,y+1.25,0],[0,y+1.55,0],.2,.12,'#ffe9a8',{em:lv>=2?1.6:.95,n:12});}
+    if(u('kelder')>=2){b(-.9,y,-.3,.9,.03,.9,'#5a4632',{m:5});b(-.9,y+.03,-.3,.1,.03,.5,'#e0c060',{m:12});}
+  }
+  /* ---- erf ---- */
+  const lx=-hw-(st===3?4.6:0);
+  if(u('wc')===1){const x=lx-3.2,z=-hd-1.6;b(x,0,z,1.1,2,1.1,'#8a6a48',{m:5});b(x,2,z,1.35,.08,1.35,'#5d5348',{rx:.15,m:12});b(x,0,z+.56,.62,1.65,.04,'#6b4a2c',{m:5});}
+  if(u('water')>=1){const x=hw+2.2,z=hd+2.6;tb([x,0,z],[x,1,z],.05,.05,'#8e989e',{m:12,n:8});tb([x,.85,z],[x,.85,z+.28],.035,.03,'#c9a227',{m:12,n:6});b(x,0,z+.35,.7,.06,.6,'#9aa3a8',{m:10});}
+  if(u('hemelwater')>=2){tb([hw+.5,0,hd+.15],[hw+.5,.5,hd+.15],.3,.36,'#3f7f6b',{n:14});tb([hw+.5,.5,hd+.15],[hw+.5,.95,hd+.15],.36,.31,'#3f7f6b',{n:14});tb([hw+.5,.95,hd+.15],[hw+.5,1,hd+.15],.33,.33,'#2f5f50',{n:14});}
+  if(u('waterb')>=3){tb([hw+.6,0,hd-1.3],[hw+.6,.12,hd-1.3],.55,.55,'#3a8fb8',{m:12,n:14});b(hw+.6,.12,hd-1.3,.3,.06,.3,'#2b3a4a');}
+  if(u('verwarming')>=5){const x=lx-.55;b(x,.1,-.8,.5,.9,1.1,'#e9eef0',{m:12});tb([x-.26,.55,-.8],[x-.27,.55,-.8],.34,.34,'#3d444c',{n:14});[[-.4,0],[.4,0]].forEach(p=>b(x,0,-.8+p[0],.4,.1,.12,'#3d444c'));}
+  if(u('verwarming')>=6){tb([lx-2.5,0,2.5],[lx-2.5,.1,2.5],.3,.3,'#555d66',{m:12,n:12});b(lx-2.5,.1,2.5,.25,.04,.25,'#1f9aa0',{em:1.6});}
+  const ga=u('garage'),gx=hw+2.8,gz=-.3;
+  if(ga===1){[[-1.3,-2],[1.3,-2],[-1.3,2],[1.3,2]].forEach(p=>b(gx+p[0],0,gz+p[1],.14,2.2,.14,'#7a5a3c',{m:5}));b(gx,2.2,gz,3.1,.1,4.6,'#5d5348',{rx:.04,m:12});
+    /* fiets */[-.5,.5].forEach(k=>tb([gx+.75,.35,gz-1.2+k],[gx+.79,.35,gz-1.2+k],.34,.34,'#222222',{n:14,capA:1}));tb([gx+.77,.4,gz-1.7],[gx+.77,.75,gz-1.25],.025,.025,'#1f9aa0',{n:5});tb([gx+.77,.75,gz-1.25],[gx+.77,.4,gz-.7],.025,.025,'#1f9aa0',{n:5});tb([gx+.77,.4,gz-.7],[gx+.77,.95,gz-.8],.025,.025,'#1f9aa0',{n:5});}
+  if(ga>=2){b(gx,0,gz,3.2,2.5,4.8,D.wall,{m:WM});b(gx,2.5,gz,3.5,.16,5.1,'#3d4a54');b(gx,0,gz+2.41,2.5,2.05,.06,'#dfe4e7',{m:12});for(let i=1;i<5;i++)b(gx,i*.41,gz+2.45,2.5,.025,.02,'#9aa3a8');raam(ID,0,gx+1.6,1.1,gz,1,1,.8,lv>=2?.95:0);}
+  if(ga>=3){b(gx+1.9,0,gz+3.4,.3,1.3,.22,'#f4f4f4',{m:12});b(gx+1.9,1.0,gz+3.52,.16,.16,.02,'#25e0d0',{em:1.9});
+    const cz=gz+4.7;b(gx,.32,cz,1.7,.5,3.5,'#e9785a',{m:12});sp(gx,.82,cz,.86,.3,1.76,'#e9785a',{m:12,seg:12});sp(gx,1.05,cz-.1,.74,.42,1.05,'#1c2a36',{m:7,seg:12});
+    [[-.86,-1.1],[.82,-1.1],[-.86,1.1],[.82,1.1]].forEach(p=>tb([gx+p[0],.33,cz+p[1]],[gx+p[0]+.06,.33,cz+p[1]],.33,.33,'#1d1d1f',{n:14,capA:1}));
+    [-.5,.5].forEach(k=>sp(gx+k,.6,cz+1.76,.16,.08,.04,'#fff6d8',{em:.5,seg:6}));}
+  if(u('kelder')>=1){const x=lx-.5,z=hd-1;b(x,0,z,.9,.25,1.3,'#8e989e',{m:10});if(u('kelder')>=2)b(x,.25,z,.8,.06,1.2,'#6b4a32',{rx:.12,m:5});else b(x,.25,z,.5,.04,.5,'#555d66',{m:12});}
+  const af=u('afval'),ax=-hw+.5,az=hd+.6,bak=(x,c)=>{b(x,.08,az,.5,.85,.55,c);b(x,.93,az,.56,.07,.6,c);[-.2,.2].forEach(k=>tb([x+k,.1,az-.25],[x+k+.04,.1,az-.25],.1,.1,'#1d1d1f',{n:8,capA:1}));};
+  if(af>=1)bak(ax,'#3d4a54');
+  if(af>=2){bak(ax-.65,'#3f8f55');bak(ax-1.3,'#3a7fc0');}
+  if(af>=3){const x=lx-3.8,z=hd+3.5;[[-.6,0,.08,1.3],[.6,0,.08,1.3],[0,-.6,1.3,.08]].forEach(p=>b(x+p[0],0,z+p[1],p[2],.8,p[3],'#8a6a48',{m:5}));sp(x,.35,z,.55,.45,.55,'#4a3a22',{m:11,bump:.15,seg:8});}
+  /* internet: straatkast en kabel */
+  if(u('internet')>=1){const fz=lotZ+lotD/2;b(hw+3.2,0,fz+.35,.55,1.05,.35,'#5f7f5a',{m:12});b(hw+3.2,1.05,fz+.35,.6,.05,.4,'#4f6b4a',{m:12});b(hw/2+1.6,.005,(fz+hd)/2+.1,.18,.01,fz-hd,'#6b5a45',{nb:1,m:11,ry:-.25});}
+  /* gevolgen van storingen */
+  if(ST.indexOf('overlast')>=0){b(0,.03,lotZ,lotW-1,.05,lotD-1.2,'#4f8aa5',{nb:1,m:9});[[-3,4],[3.5,7],[-1,9]].forEach((p,i)=>b(p[0],.06,hd+p[1],.6,.05,.12,'#8a6a48',{ry:i,m:5}));}
+  if(ST.indexOf('vorst')>=0){b(0,.035,lotZ,lotW-.5,.02,lotD-.5,'#eef3f6',{nb:1,m:6});const x=hw+2.2,z=hd+2.6;for(let i=0;i<4;i++)tube(M,[x-.05+i*.03,.85,z+.28],[x-.05+i*.03,.6-i*.05,z+.28],.025,0,hex('#d9f1ff'),{n:6,em:.3});
+    if(!open)[1,-1].forEach(s2=>b(0,H+D.rh*.5+.02,s2*hr*.5,w+.5,.06,hr*1.05,'#f4f8fa',{rx:s2*ang,m:6}));}
+  if(ST.indexOf('schimmel')>=0){const wz=open?-hd+t+.01:hd+.02,sg=open?1:-1;[[-hw+.5,.4,.35],[-hw+.9,.9,.25],[-hw+.35,1.1,.2],[-hw+1.3,.3,.22],[-hw+.7,.15,.3]].forEach(q=>sp(q[0],Math.min(q[1],open?.6:q[1]),wz,q[2],q[2]*.8,.03,'#2c3628',{seg:7,bump:.25}));}
+  /* tuin */
+  if(tn>=1){b(0,.02,(hd+11.9)/2+.2,1.2,.04,11.5-hd,'#cfc4b0',{nb:1,m:10});
+    [[-2.5,3],[2.6,4.5],[-3.4,6.5],[3.5,8],[-1.9,9.5]].forEach((p,i)=>{struik(p[0],hd+p[1],.55,'#5b9a50');const c=['#FF8A65','#f2b632','#e86a8a','#ffffff','#8e6fd1'][i];[[0,.42,0],[.2,.32,.12],[-.18,.34,-.1],[.05,.3,-.22]].forEach(q=>sp(p[0]+q[0],q[1],hd+p[1]+q[2],.09,.07,.09,c,{seg:6}));});
+    loof(-hw-3.5,hd+7.5,.75,1);
+    /* hekje */const fz=lotZ+lotD/2-.25,fx=lotW/2-.2;
+    for(let x=-fx;x<=fx+.01;x+=1.5){if(Math.abs(x)<1.2)continue;b(x,0,fz,.1,.95,.1,'#f1ebdc',{m:5});}
+    [.35,.75].forEach(h=>{b(-(fx+1.1)/2-.05,h,fz,fx-1.2+.1,.08,.05,'#f1ebdc',{m:5});b((fx+1.1)/2+.05,h,fz,fx-1.2+.1,.08,.05,'#f1ebdc',{m:5});});
+    b(1.35,0,fz+.3,.12,1.05,.12,'#3d444c');b(1.35,1.05,fz+.3,.3,.22,.42,'#c2452f',{m:12});}
+  if(tn>=2){const x=lx-2.6,z=hd+3.2;for(let i=0;i<3;i++){b(x,0,z+i*1.5-1.5,2.6,.22,1,'#7a5a3c',{m:5});b(x,.18,z+i*1.5-1.5,2.45,.08,.85,'#4a3a22',{m:11});for(let j=0;j<5;j++)sp(x-1+j*.5,.36+((i+j)%3)*.04,z+i*1.5-1.5,.17,.14+((i+j)%3)*.05,.17,j%2?'#4a8f55':'#6fb35f',{m:8,bump:.2,seg:6});}}
+  if(tn>=3){const x=hw+3,z=hd+4.5;b(x,.02,z,4.2,.08,3.4,'#c9b592',{m:14});tb([x,.1,z],[x,.78,z],.08,.08,'#6b4a32',{n:8});tb([x,.78,z],[x,.84,z],.6,.6,'#8b5e3c',{m:5,n:16});
+    [[-.95,0],[.95,0],[0,-.95],[0,.95]].forEach(p=>{tb([x+p[0],.1,z+p[1]],[x+p[0],.5,z+p[1]],.2,.24,'#3d6b7d',{m:15,n:10});});
+    tb([-hw-3.5,.02,hd+3],[-hw-3.5,.06,hd+3],1.7,1.7,'#4f95b5',{m:9,n:20});for(let i=0;i<9;i++){const a=i*.7;sp(-hw-3.5+Math.cos(a)*1.75,.1,hd+3+Math.sin(a)*1.75,.25,.14,.22,'#9a958a',{seg:6,bump:.2});}
+    [[-1.3,2],[1.3,5],[-1.3,8]].forEach(p=>{tb([p[0],0,hd+p[1]],[p[0],.6,hd+p[1]],.03,.03,'#3d444c',{n:6});sp(p[0],.66,hd+p[1],.1,.1,.1,'#ffe9a8',{em:.95,seg:7});});}
+  if(lv>=3&&tn<3)[[-1.1,3],[1.1,7]].forEach(p=>{tb([p[0],0,hd+p[1]],[p[0],.6,hd+p[1]],.03,.03,'#3d444c',{n:6});sp(p[0],.66,hd+p[1],.1,.1,.1,'#ffe9a8',{em:.95,seg:7});});
+  if(u('opwekking')>=3){const x=lx-6,z=-hd-5;tb([x,0,z],[x,7.2,z],.16,.09,'#eef1f2',{m:12,n:10});sp(x,7.2,z+.15,.2,.2,.42,'#dfe5e8',{m:12,seg:8});b(lx-1.2,0,-hd+.6,.5,1.2,.3,'#ffffff',{m:12});b(lx-1.36,.8,-hd+.6,.02,.2,.1,'#25e0d0',{em:1.9});}
+  return M;
+}
+function buildDynamic(S,G,T){
+  const M=new Mesh(),b=(x,y,z,w,h,d,c,o)=>box(M,x,y,z,w,h,d,hex(c),o),u=id=>S.up[id]||0;
+  const st=stageOf(S),D=HD[st],hw=D.w/2,hd=D.d/2;
+  /* bewoner */
+  const C=CHARS[S.ch||0];
+  if(G.p&&G.p.vis)pop(M,G.p,C,T);
+  if(C.zus&&G.z&&G.z.vis)pop(M,G.z,C.zus,T,.66);
+  if(C.vr&&S.wens&&G.p&&G.p.vis&&!G.open){const fz=hd+3.2;pop(M,{x:-1.6,z:fz,ry:1.2,walk:false},{c:'#3a7fc0',h:'#2b2b2b',sk:'#b07a52',br:'#2f3f55',hs:3},T);pop(M,{x:-.7,z:fz+.9,ry:2.6,walk:false},{c:'#f2b632',h:'#8a5a3c',sk:'#f0cdae',br:'#5a4632',hs:0},T,.97);}
+  if((S.stor||[]).indexOf('dief')>=0&&!G.open){const a=T*.5,p={x:-hw-.4+Math.sin(a)*1.5,z:hd+1.4,ry:Math.cos(a)>0?Math.PI/2:-Math.PI/2,walk:true,ph:T*6};pop(M,p,{c:'#2b2f36',h:'#1c1c1c',sk:'#d9a67e',br:'#22252b',hs:1},T);
+    const bx=xf(p.x,0,p.z,0,p.ry)(.32,.9,-.1);sphere(M,bx[0],bx[1],bx[2],.22,.26,.2,hex('#8a7a5e'),{seg:8,m:15,bump:.1});}
+  /* materiaal om te rapen */
+  for(const r of (S.raap||[])){const x=r.x,z=r.z,o={ry:r.id*1.3};
+    if(r.k===0){b(x,0,z,1.5,.07,.24,'#b08d5e',{ry:o.ry,m:5});b(x+.05,.07,z+.04,1.5,.07,.24,'#a0825a',{ry:o.ry+.12,m:5});b(x,.14,z,1.4,.07,.24,'#b99668',{ry:o.ry-.1,m:5});}
+    else if(r.k===1){const dx=Math.cos(o.ry)*.7,dz=Math.sin(o.ry)*.7;tube(M,[x-dx,.14,z-dz],[x+dx,.14,z+dz],.14,.11,hex('#6b5038'),{m:5,n:8,capA:1});tube(M,[x,.14,z],[x+dz*.5,.4,z-dx*.5],.05,.03,hex('#6b5038'),{m:5,n:6});}
+    else if(r.k===2){b(x,0,z,.6,.5,.6,'#b08d5e',{ry:o.ry,m:5});b(x,.5,z,.66,.05,.66,'#8a6a48',{ry:o.ry,m:5});}
+    else{for(let i=0;i<7;i++)b(x+(i%3-1)*.26,Math.floor(i/3)*.12,z+(i%2)*.14-.07,.24,.11,.12,i%2?'#b26c52':'#a35c44',{ry:o.ry});}
+  }
+  /* markering van een nieuwe klus */
+  if(G.mark&&T-G.mark.t<5){const p=G.mark.p,h=p[1]+.5+Math.abs(Math.sin(T*4))*.3;tube(M,[p[0],h+.7,p[2]],[p[0],h,p[2]],.24,0,hex('#FF8A65'),{em:1.75,n:10,capA:1});}
+  /* rook */
+  const smoke=(x,y,z,k)=>{for(let i=0;i<6;i++){const f=(T*.22+i/6+k)%1,r=.14+f*.42,g=f<.5?'#cfcfcf':'#e6e6e6';sphere(M,x+Math.sin(T+i*2)*.15+f*1.1,y+f*3.2,z,r,r,r,hex(g),{seg:6,m:13});}};
+  const vw=u('verwarming');if(!G.open&&vw>=1&&vw<=3)smoke(-D.w*.27,D.h+D.rh*1.35,-hd*.45,0);
+  if(u('buurthuis')){const t=xf(-17,0,-6,0,.5)(2.5,0,0);smoke(t[0],5.8,t[2],.4);}
+  /* windmolen */
+  if(u('opwekking')>=3){const x=-hw-(st===3?4.6:0)-6,z=-hd-5;for(let i=0;i<3;i++){const a=T*2.2+i*2.094,c=Math.cos(a),s=Math.sin(a),p=(r,o)=>[x+c*r-s*o,7.2+s*r+c*o,z+.5];M.m=12;M.poly([p(0,-.12),p(2.7,-.04),p(2.7,.04),p(0,.12)],hex('#ffffff'),0);M.m=0;}}
+  /* regen (intro) */
+  if(G.rain>0.01){const n=Math.floor(260*G.rain);for(let i=0;i<n;i++){const a=i*12.9898,x=((Math.sin(a)*43758.5)%1)*26,z=((Math.sin(a*1.7)*24634.6)%1)*26,y=14-((T*16+i*.37)%14);b(x+y*.12,y,z+3,.025,.55,.025,'#b8cbe0',{nb:1,em:1.35});}}
+  /* slingers bij een klus */
+  for(const c of G.conf){const f=(T-c.t)/1.6;if(f<1)b(c.x+c.vx*f,c.y+c.vy*f-3*f*f,c.z+c.vz*f,.14,.14,.14,c.c,{ry:f*9,rx:f*7,em:1.5});}
+  return M;
+}
+function envOf(tod,storm){
+  const a=(tod%1-.25)*6.2832,e=Math.sin(a),day=Math.min(1,Math.max(0,(e+.12)/.4)),glow=Math.max(0,1-Math.abs(e)*3.2)*(e>-.25?1:0);
+  const mix=(p,q,f)=>[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f,p[2]+(q[2]-p[2])*f];
+  let sky=mix([.06,.1,.2],[.76,.87,.95],day);sky=mix(sky,[.98,.7,.5],glow*.6);
+  let zen=mix([.01,.02,.07],[.25,.52,.88],day);zen=mix(zen,[.4,.42,.62],glow*.4);
+  let sc=mix([.14,.18,.3],[1.05,.98,.84],day);sc=mix(sc,[1.05,.6,.36],glow*.55);
+  let amb=mix([.2,.24,.4],[.46,.5,.56],day);
+  if(storm>0){sky=mix(sky,[.14,.17,.23],storm*.8);zen=mix(zen,[.07,.09,.14],storm*.9);amb=mix(amb,[.27,.31,.41],storm*.6);sc=mix(sc,[.22,.25,.33],storm*.7);}
+  const sun=e>0?V.norm([Math.cos(a)*.9,Math.max(e,.2),.55]):V.norm([-.45,.7,.5]);
+  return{fog:sky,zen:zen,sc:sc,amb:amb,sun:sun,night:1-day,sh:(.3+.7*day)*(1-.75*(storm||0))};
+}
+
+/* bewoner: romp, armen en benen met gewrichten, gezicht en haar */
+function pop(M,p,c,T,k){
+  k=k||1;const w=p.walk?1:0,ph=p.ph||0,bob=w*Math.abs(Math.sin(ph))*.025+(w?0:Math.sin(T*2+k*3)*.004),X0=xf(p.x,bob,p.z,0,p.ry),X=(a,b,e)=>X0(a*k,b*k,e*k),ry=p.ry;
+  const tb=(A,B,r0,r1,col,o)=>tube(M,X(A[0],A[1],A[2]),X(B[0],B[1],B[2]),r0*k,r1*k,hex(col),Object.assign({n:10,m:15},o));
+  const sp=(q,rx,ry2,rz,col,o)=>{const v=X(q[0],q[1],q[2]);sphere(M,v[0],v[1],v[2],rx*k,ry2*k,rz*k,hex(col),Object.assign({seg:10,m:15,ry:ry},o));};
+  const sk=c.sk||'#e8bf9c',br=c.br||'#34455e',sh=c.c,hr=c.h;
+  [1,-1].forEach(s=>{const f=ph+(s>0?0:Math.PI),th=Math.sin(f)*.55*w,bd=w*(Math.max(0,Math.cos(f))*.8+.05),sa=th-bd;
+    const hip=[s*.095,.9,0],kn=[hip[0],hip[1]-Math.cos(th)*.44,Math.sin(th)*.44],an=[kn[0],kn[1]-Math.cos(sa)*.42,kn[2]+Math.sin(sa)*.42];
+    tb(hip,kn,.088,.07,br);sp(kn,.068,.068,.068,br,{seg:7});tb(kn,an,.066,.048,br);sp([an[0],an[1]-.02,an[2]+.065],.056,.045,.125,'#2e2a28',{seg:8});});
+  sp([0,.93,0],.17,.115,.125,br);
+  tb([0,.95,0],[0,1.4,0],.148,.172,sh,{n:12,capA:1});sp([0,1.385,0],.205,.095,.135,sh);
+  tb([0,.94,0],[0,.99,0],.156,.152,'#2a2623',{n:12,open:1});
+  [1,-1].forEach(s=>{const f=ph+(s>0?0:Math.PI);let ua=-Math.sin(f)*.5*w,fa;
+    if(p.work&&s>0){ua=1.15+Math.sin(T*10)*.45;fa=ua+.7;}else fa=ua+.22+w*.35;
+    const so=[s*.215,1.4,0],el=[so[0]+s*.025,so[1]-Math.cos(ua)*.27,Math.sin(ua)*.27],ha=[el[0],el[1]-Math.cos(fa)*.25,el[2]+Math.sin(fa)*.25];
+    tb(so,el,.058,.05,sh);sp(el,.05,.05,.05,sh,{seg:7});tb(el,ha,.046,.038,sk);sp(ha,.046,.05,.046,sk,{seg:7});
+    if(p.work&&s>0){const tp=[ha[0],ha[1]+.28,ha[2]+.1];tb(ha,tp,.018,.018,'#6b5038',{n:6});sp(tp,.05,.035,.08,'#555d66',{m:12,seg:6});}});
+  tb([0,1.43,0],[0,1.56,0],.052,.05,sk,{n:8});
+  sp([0,1.66,.01],.105,.13,.115,sk,{seg:14});
+  [1,-1].forEach(s=>{sp([s*.105,1.655,0],.02,.03,.025,sk,{seg:6});sp([s*.042,1.68,.103],.021,.014,.012,'#ffffff',{seg:6,m:0});sp([s*.042,1.68,.112],.0095,.011,.006,'#2a2420',{seg:5,m:0});sp([s*.042,1.708,.104],.024,.005,.008,hr,{seg:5});});
+  sp([0,1.645,.125],.016,.024,.018,sk,{seg:6});sp([0,1.6,.108],.03,.006,.008,'#a8554c',{seg:6});
+  sp([0,1.715,-.03],.113,.096,.116,hr,{seg:12});
+  if(c.hs===0){sp([0,1.6,-.085],.105,.17,.06,hr);sp([0,1.42,-.1],.06,.1,.04,hr,{seg:7});}
+  else if(c.hs===2){sp([0,1.74,-.025],.135,.105,.138,hr,{seg:12,bump:.1});sp([0,1.85,-.05],.062,.058,.062,hr,{seg:8,bump:.1});}
+  else if(c.hs===3){sp([0,1.775,.045],.085,.04,.06,hr,{seg:8});}
+  else{sp([0,1.66,-.09],.1,.08,.04,hr,{seg:8});}
+}
+
+
+/* ---------- spel ---------- */
+const $=id=>document.getElementById(id);
+const KEY='thuishaven-v1';
+let S=null,T=null,view='menu',tab='f',sel=null,res=null,nacht=null,wis=false;
+const G={open:false,p:{x:2,z:5,tx:2,tz:5,ry:0,ph:0,q:[],vis:false,walk:false,work:false,wait:0},conf:[],rain:1,storm:1,mark:null,werk:null,zeg:null,z:{x:3,z:5,ry:0,ph:0,vis:false,walk:false}};let camT=0;
+const cam={yaw:.9,pitch:.32,dist:34,tx:0,ty:1.5,tz:1},cg={yaw:.9,pitch:.32,dist:34,tx:0,ty:1.5,tz:1};
+let R,tod=.02,todG=.02,dirty=true,tClock=0,mode='intro',bq=[],bBusy=false;
+
+function nieuw(ch){const up={};UP.forEach(u=>up[u.id]=0);return{ch:ch,up:up,geld:60,mat:8,dd:4,dag:1,hfd:0,vak:0,stor:[],opgelost:0,verzameld:0,wens:false,einde:false,raap:[],rid:0,tut:0,cool:{}};}
+function bewaar(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function laad(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.up){UP.forEach(u=>{if(s.up[u.id]==null)s.up[u.id]=0;});if(!s.raap){s.raap=[];s.rid=0;}if(s.tut==null)s.tut=99;if(!s.cool)s.cool={};return s;}}catch(e){}return null;}
+const lv=id=>S.up[id]||0;
+function spawnRaap(n,dicht){const D=HD[stageOf(S)];for(let i=0;i<n&&S.raap.length<11;i++){let x=(Math.random()-.5)*(D.w+(dicht?4:9));if(Math.abs(x)<.9)x+=x<0?-1:1;S.raap.push({id:S.rid++,x:x,z:D.d/2+1.8+Math.random()*(dicht?3.2:6.2),k:Math.floor(Math.random()*4),v:Math.random()<.3?2:1});}}
+function pak(r){S.raap=S.raap.filter(o=>o!==r);S.mat+=r.v;flits('+ 🧱 '+r.v);tutEv('pak');bewaar();if(view==='menu'||view==='detail')render();else hud();}
+function toon(id,naam){const p=plek(id,S);if(!p)return;G.mark={p:p,t:tClock};$('nieuw').textContent='Nieuw: '+naam;cg.tx=p[0];cg.ty=p[1]*.6;cg.tz=p[2];cg.dist=Math.min(cg.dist,BYID[id].cat==='b'?17:12);clearTimeout(camT);camT=setTimeout(camDoel,4200);}
+function zegIets(){const c=CHARS[S.ch];return S.stor.length?'Help! '+STOR.find(x=>x.id===S.stor[0]).n+'.':condens()?'Het is hier benauwd. De vochtige lucht moet eruit.':lv('onderdak')<2?'Het regent naar binnen. Eerst een deur en een dicht dak.':!lv('verlichting')?'Met licht kan ik ’s avonds lezen.':lv('water')<2?'Water uit de kraan, dat zou fijn zijn.':!lv('verwarming')?'Brr. Een warme plek in huis graag.':!S.wens?'Mijn droom: '+c.droom.t.charAt(0).toLowerCase()+c.droom.t.slice(1).replace(' voor '+c.n,'').replace(' die '+c.n,' die mij').replace(' waar '+c.n,' waar ik')+'.':'Het voelt hier steeds meer als thuis.';}
+function prop(id,k,l){const u=BYID[id];l=l==null?lv(id):l;let v=0;for(let i=0;i<l;i++)if(u.L[i][k]!=null)v=u.L[i][k];return v;}
+function groepen(){let g=0;UP.forEach(u=>g+=prop(u.id,'g'));return g;}
+function verbruik(){let k=0;UP.forEach(u=>k+=prop(u.id,'kw'));return k;}
+function soort(u){return u.soort||(u.cat==='a'?'':u.cat==='b'?'m':u.cat);}
+function mentaal(){let m=0,mx=0;UP.forEach(u=>{if(soort(u)==='m')u.L.forEach((L,i)=>{mx+=L.w;if(i<lv(u.id))m+=L.w;});});m+=S.wens?12:0;mx+=12;m-=S.stor.length*2;return Math.max(0,Math.min(100,Math.round(m/mx*100)));}
+function jaren(){let f=0;UP.forEach(u=>{if(soort(u)==='f')for(let i=0;i<lv(u.id);i++)f+=u.L[i].w;});return 55+f*.8-(condens()?2:0);}
+const condens=()=>lv('onderdak')>=3&&lv('ventilatie')<2;
+function loon(){return 30+4*totaal(S)+15*lv('laadplek')+25*lv('buurtwater');}
+const isDroom=(id,l)=>{const d=CHARS[S.ch].droom;return d.id===id&&d.l===l+1;};
+const urgent=()=>S&&S.stor.length>0;
+function eisen(id){/* lijst van eisen voor het volgende niveau */
+  const u=BYID[id],l=lv(id),L=u.L[l],o=[];if(!L)return o;
+  for(const k in (L.r||{})){const q=BYID[k];o.push({id:k,ok:lv(k)>=L.r[k],t:q.i+' '+q.n+': '+q.L[L.r[k]-1].n});}
+  if(L.g!=null){const need=groepen()-prop(id,'g')+L.g,cap=CAP[lv('meterkast')];if(lv('meterkast')>0||need>0)o.push({id:'meterkast',ok:need<=cap,t:'⚡ Vrije groepen in de meterkast ('+need+' van '+cap+' in gebruik)'});}
+  return o;
+}
+function kan(id){const L=BYID[id].L[lv(id)];if(!L)return'max';if(!eisen(id).every(e=>e.ok))return'eis';if(S.mat<L.c[0]||S.geld<L.c[1])return'geld';if(S.dd<L.c[2])return'tijd';return'ja';}
+
+/* ---------- beeld bijwerken ---------- */
+function hud(){
+  const m=mentaal(),j=jaren();$('bm').style.width=m+'%';$('tm').textContent=m+'%';
+  $('bf').style.width=Math.min(100,(j-55)/38*100)+'%';$('tf').textContent=Math.round(j)+' jaar';
+  $('tg').textContent='€ '+S.geld;$('tmat').textContent='🧱 '+S.mat;$('tdd').innerHTML='☀'.repeat(S.dd)+'<i>'+'☀'.repeat(4-S.dd)+'</i>';$('tdag').textContent='Dag '+S.dag;
+  const h=HFD[Math.min(S.hfd,HFD.length-1)];$('doel').innerHTML=S.hfd>=HFD.length?'<b>Vrij bouwen</b> · Maak je thuishaven af zoals jij wilt':'<b>Hoofdstuk '+(S.hfd+1)+' · '+h.n+'</b> · '+h.doel;
+  $('kijk').textContent=G.open?'🏠 Dak erop':'👁 Kijk binnen';
+}
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function kost(c){return '<span class="k">🧱 '+c[0]+'</span><span class="k">€ '+c[1]+'</span><span class="k">'+'☀'.repeat(c[2])+'</span>';}
+function winst(u,L){const s=soort(u);return !L.w?'<span class="w a">Maakt andere upgrades mogelijk</span>':s==='m'?'<span class="w m">♥ +'+L.w+' mentaal</span>':'<span class="w f">✚ +'+(L.w*.8).toFixed(1).replace('.',',')+' jaar</span>';}
+function render(){
+  hud();$('app').classList.toggle('taak',view==='task');const P=$('panel');let h='';
+  if(view==='menu'&&urgent()){const s=STOR.find(x=>x.id===S.stor[0]);
+    h+='<div class="alarm"><div class="ai">'+s.i+'</div><span class="tag rood">Eerst oplossen</span><h2>'+esc(s.n)+'</h2><p class="lead">'+esc(s.d||'')+'</p><p class="hint">Je kunt pas verder bouwen als dit is opgelost.</p><button class="go" data-a="stor:'+s.id+'">Los het op · ☀</button></div>';
+  }else if(view==='menu'){
+    const sig=[],c=CHARS[S.ch];
+    if(condens())sig.push('<button class="sig" data-a="open:ventilatie">💧 Condens op de ramen: je huis is dicht en de lucht blijft hangen <b>Naar ventilatie</b></button>');
+    if(lv('meterkast')>0&&groepen()>=CAP[lv('meterkast')]&&lv('meterkast')<4)sig.push('<button class="sig" data-a="open:meterkast">⚡ De meterkast zit vol ('+groepen()+' van '+CAP[lv('meterkast')]+' groepen) <b>Uitbreiden</b></button>');
+    if(!S.wens&&S.hfd>=1)sig.push('<button class="sig droom" data-a="open:'+c.droom.id+'">★ Droomwens: '+esc(c.droom.t)+' <b>Bekijk</b></button>');
+    h+='<div class="kop"><div class="acts"><button data-a="werk"'+(S.dd?'':' disabled')+'>🧰 Klussen<small>+ € '+loon()+' · ☀</small></button><button data-a="zoek"'+(S.dd?'':' disabled')+'>🪵 Materiaal<small>+ 🧱 '+(4+stageOf(S)*2)+' · ☀</small></button><button data-a="koop"'+(S.geld>=30?'':' disabled')+'>🛒 Bouwmarkt<small>🧱 5 · € 30</small></button><button data-a="slaap" class="'+(S.dd?'':'puls')+'">🌙 Dag afsluiten<small>4 × ☀ terug</small></button></div>';
+    h+='<div class="tabs">'+[['f','Fysiek'],['m','Mentaal'],['a','Aansluitingen'],['b','Buurt']].map(t=>'<button data-a="tab:'+t[0]+'" class="t-'+t[0]+(tab===t[0]?' on':'')+'">'+t[1]+'</button>').join('')+'</div></div>';
+    h+=sig.join('')+'<div class="grid">';
+    UP.filter(u=>u.cat===tab).forEach(u=>{const l=lv(u.id),L=u.L[l],k=kan(u.id),dr=L&&isDroom(u.id,l);
+      h+='<button class="card c-'+u.cat+' '+k+(dr?' isdroom':'')+'" data-a="open:'+u.id+'"><span class="ic">'+u.i+'</span><span class="nm">'+u.n+'</span><span class="pips">'+u.L.map((x,i)=>'<i class="'+(i<l?'on':'')+'"></i>').join('')+'</span>'+(L?'<span class="nx">'+esc(L.n)+'</span><span class="ks">'+kost(L.c)+'</span>':'<span class="nx klaar">Helemaal af ✓</span>')+(dr?'<span class="star">★ Droomwens van '+c.n+'</span>':'')+(k==='eis'?'<span class="lock">🔗 koppeling nodig</span>':'')+'</button>';});
+    h+='</div><div class="foot">'+(wis?'Alles wissen en opnieuw beginnen? <button data-a="wisja">Ja, opnieuw</button> <button data-a="wisnee">Verder spelen</button>':'<button data-a="wis">Opnieuw beginnen</button>')+'</div>';
+  }else if(view==='detail'){
+    const u=BYID[sel],l=lv(sel),L=u.L[l],k=kan(sel);
+    h+='<button class="back" data-a="menu">← Terug</button><h2>'+u.i+' '+u.n+'</h2>';
+    h+='<ol class="lad">'+u.L.map((x,i)=>'<li class="'+(i<l?'done':i===l?'cur':'')+'">'+esc(x.n)+'</li>').join('')+'</ol>';
+    if(!L)h+='<p class="lead">Dit onderdeel is helemaal af. Mooi werk.</p>';
+    else{
+      const dr=isDroom(sel,l),c=CHARS[S.ch];
+      h+='<div class="box">'+(dr?'<div class="drm">★ Droomwens van '+c.n+'<span>'+esc(c.droom.t)+'. Levert extra op: ♥ +12, € 150 en 🧱 8.</span></div>':'')+'<h3>'+esc(L.n)+'</h3><p>'+esc(L.d)+'</p><div class="ks big">'+kost(L.c)+winst(u,L)+'</div>'+(L.bel?'<p class="bel">🤝 '+esc(L.bel)+'</p>':'');
+      const e=eisen(sel);if(e.length)h+='<div class="eis"><b>Koppelingen</b>'+e.map(x=>'<button class="'+(x.ok?'ok':'no')+'" data-a="open:'+x.id+'">'+(x.ok?'✓':'○')+' '+esc(x.t)+'</button>').join('')+'</div>';
+      const msg={eis:'Zorg eerst voor de koppelingen hierboven. Tik erop om er direct heen te gaan.',geld:'Spaar nog even door: klus in de buurt of verzamel materiaal.',tijd:'Deze klus vraagt '+L.c[2]+' dagdelen. Morgen heb je er weer 4.'}[k];
+      h+=msg?'<p class="hint">'+msg+'</p>':'';
+      h+='<button class="go" data-a="start"'+(k==='ja'?'':' disabled')+'>Start de klus</button></div>';
+    }
+  }else if(view==='task')h+=taskHtml();
+  else if(view==='res'){
+    h+='<div class="res"><div class="stamp">'+(res.vak?'★ Vakwerk':'✓ Klaar')+'</div><h2>'+esc(res.t)+'</h2><p class="lead">'+res.g+'</p>'+(res.vak&&res.terug?'<p class="hint">Vakwerk levert op: € '+res.terug+' terug door slim werken.</p>':'')+(res.q?'<div class="vraag"><b>Nieuwe vraag</b>'+esc(res.q)+'</div>':'')+(res.x||'')+'<button class="go" data-a="menu">Verder</button></div>';
+  }else if(view==='nacht'){
+    h+='<div class="res"><div class="stamp n">🌙 Nacht '+(S.dag-1)+'</div><h2>Goedemorgen. Dag '+S.dag+'</h2><ul class="sum">'+nacht.map(x=>'<li>'+x+'</li>').join('')+'</ul><button class="go" data-a="menu">Aan de slag</button></div>';
+  }else if(view==='einde'){
+    h+='<div class="res"><div class="stamp">🏡 Thuishaven</div><h2>Van hutje naar villa</h2><p class="lead">In '+S.dag+' dagen bouwde je met '+CHARS[S.ch].n+' een plek om veilig, gezond en thuis te zijn. De buurt bouwde mee.</p><ul class="sum"><li>♥ Mentaal: '+mentaal()+'%</li><li>✚ Levensverwachting: '+Math.round(jaren())+' jaar</li><li>★ Vakwerk: '+S.vak+' klussen</li><li>🔧 Storingen opgelost: '+S.opgelost+'</li></ul><div class="vraag"><b>Wat je hebt ontdekt</b>Een huis is meer dan kamers en apparaten. Bron, leidingen, meterkast en regeling horen bij elkaar. En techniek die past bij de bewoner maakt van een woning een thuis.</div><button class="go" data-a="menu">Verder bouwen</button></div>';
+  }
+  P.innerHTML=h;
+}
+
+/* ---------- opdrachten ---------- */
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const rot=m=>((m<<1)&15)|(m>>3);
+function mkBuis(n){
+  for(let tr=0;tr<400;tr++){
+    const sr=Math.floor(Math.random()*n),er=Math.floor(Math.random()*n),seen={},path=[];
+    const go=(r,c)=>{seen[r+','+c]=1;path.push([r,c]);if(r===er&&c===n-1)return true;
+      for(const d of sh([[0,1],[1,0],[-1,0],[0,-1],[0,1]])){const a=r+d[0],b=c+d[1];if(a<0||b<0||a>=n||b>=n||seen[a+','+b])continue;if(go(a,b))return true;}
+      path.pop();return false;};
+    if(!go(sr,0)||path.length<n+3||path.length>n*n-3)continue;
+    const cells=[];for(let i=0;i<n*n;i++)cells.push({m:Math.random()<.5?5:3,k:0,p:0});
+    const bit=(a,b)=>b[0]<a[0]?1:b[1]>a[1]?2:b[0]>a[0]?4:8;let min=0;
+    path.forEach((p,i)=>{const m=(i?bit(p,path[i-1]):8)|(i<path.length-1?bit(p,path[i+1]):2);cells[p[0]*n+p[1]]={m:m,k:0,p:1,s:m};});
+    cells.forEach(c=>{const k=Math.floor(Math.random()*4);for(let i=0;i<k;i++)c.m=rot(c.m);c.base=c.m;if(c.p)min+=(c.m===5||c.m===10)?(k%2):(4-k)%4;});
+    return{n:n,cells:cells,sr:sr,er:er,min:min,zet:0};
+  }
+}
+function flow(b){const n=b.n,lit={},q=[];if(b.cells[b.sr*n].m&8){q.push([b.sr,0]);lit[b.sr*n]=1;}
+  while(q.length){const[r,c]=q.pop(),m=b.cells[r*n+c].m;
+    [[1,-1,0,4],[2,0,1,8],[4,1,0,1],[8,0,-1,2]].forEach(d=>{const a=r+d[1],e=c+d[2];if(!(m&d[0])||a<0||e<0||a>=n||e>=n)return;const i=a*n+e;if(lit[i]||!(b.cells[i].m&d[3]))return;lit[i]=1;q.push([a,e]);});}
+  b.lit=lit;b.win=!!lit[b.er*n+n-1]&&!!(b.cells[b.er*n+n-1].m&2);}
+function tileSvg(m,col){const p=[];if(m&1)p.push('M20 20V0');if(m&2)p.push('M20 20H40');if(m&4)p.push('M20 20V40');if(m&8)p.push('M20 20H0');
+  return '<svg viewBox="0 0 40 40"><path d="'+p.join('')+'" stroke="'+col+'" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="20" cy="20" r="4.5" fill="'+col+'"/></svg>';}
+function startTask(spec,meta){
+  T=Object.assign({spec:spec,err:0,mis:null,ty:spec[0]},meta);
+  if(T.ty==='k'){T.opts=sh([1,2,3].map((i,j)=>({t:spec[i+1][0],w:spec[i+1][1],ok:j===0})));T.tried={};}
+  if(T.ty==='v'){T.ord=sh(spec[2].map((x,i)=>i));T.pos=0;}
+  if(T.ty==='p'){T.right=sh(spec[2].map((x,i)=>i));T.done={};T.sel=null;}
+  if(T.ty==='b'){T.b=mkBuis(spec[2]);flow(T.b);if(T.b.win){T.b.cells[T.b.sr*T.b.n].m=rot(T.b.cells[T.b.sr*T.b.n].m);T.b.cells[T.b.sr*T.b.n].k++;T.b.min++;flow(T.b);}}
+  if(T.ty==='g'){T.as=spec[3].map(()=>0);T.zet=0;}
+  view='task';render();
+}
+function taskHtml(){
+  const s=T.spec;let h='<button class="back" data-a="terug">← Stap terug</button><div class="tk"><span class="tag">'+esc(T.titel)+'</span>';
+  if(T.ty==='k'){h+='<h3>'+esc(s[1])+'</h3><div class="opts">'+T.opts.map((o,i)=>'<button data-a="k:'+i+'" class="'+(T.tried[i]?'mis':'')+'"'+(T.tried[i]?' disabled':'')+'>'+esc(o.t)+(T.tried[i]?'<small>'+esc(o.w)+'</small>':'')+'</button>').join('')+'</div>';}
+  if(T.ty==='v'){h+='<h3>'+esc(s[1])+'</h3><ol class="vdone">'+s[2].slice(0,T.pos).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><div class="opts">'+T.ord.filter(i=>i>=T.pos).map(i=>'<button data-a="v:'+i+'" class="'+(T.mis===i?'shake':'')+'">'+esc(s[2][i])+'</button>').join('')+'</div>'+(T.err?'<p class="hint">Denk aan wat eerst klaar moet zijn voordat de volgende stap kan.</p>':'');}
+  if(T.ty==='p'){h+='<h3>'+esc(s[1])+'</h3><div class="pair"><div>'+s[2].map((p,i)=>'<button data-a="pl:'+i+'" class="'+(T.done[i]?'ok':T.sel===i?'sel':'')+'"'+(T.done[i]?' disabled':'')+'>'+esc(p[0])+'</button>').join('')+'</div><div>'+T.right.map(i=>'<button data-a="pr:'+i+'" class="'+(T.done[i]?'ok':T.mis===i?'shake':'')+'"'+(T.done[i]?' disabled':'')+'>'+esc(s[2][i][1])+'</button>').join('')+'</div></div><p class="hint">Tik links een onderdeel aan en daarna rechts wat erbij hoort.</p>';}
+  if(T.ty==='b'){const b=T.b,B=BUIS[s[1]];h+='<h3>Leg de '+B[0].toLowerCase()+' van '+esc(s[3])+' naar '+esc(s[4])+'.</h3><p class="hint">Tik op een stuk om het te draaien. De route mag kronkelen. Zetten: <b id="zet">'+b.zet+'</b> <button class="lnk" data-a="bh">Geef een hint</button></p><div class="bw"><div class="ends" style="grid-template-rows:repeat('+b.n+',1fr)"><span style="grid-row:'+(b.sr+1)+'">'+esc(s[3])+' ▸</span></div><div class="bg" style="grid-template-columns:repeat('+b.n+',1fr);--c:'+B[1]+'">'+b.cells.map((c,i)=>'<button data-a="b:'+i+'" class="'+(b.lit[i]?'aan':'')+(c.vast?' vast':'')+'"><span style="transform:rotate('+c.k*90+'deg)">'+tileSvg(c.base,b.lit[i]?B[1]:'#b9c2c9')+'</span></button>').join('')+'</div><div class="ends" style="grid-template-rows:repeat('+b.n+',1fr)"><span style="grid-row:'+(b.er+1)+'">▸ '+esc(s[4])+'</span></div></div>';}
+  if(T.ty==='g'){const n=s[2],ld=[];for(let i=0;i<n;i++)ld.push(0);s[3].forEach((a,i)=>ld[T.as[i]]+=a[1]);const ok=ld.every(x=>x<=3680);
+    h+='<h3>'+esc(s[1])+'</h3><div class="grp">'+ld.map((x,i)=>'<div class="g '+(x>3680?'over':'')+'"><b>Groep '+(i+1)+'</b><div class="bar"><i style="width:'+Math.min(100,x/3680*100)+'%"></i></div><span>'+x+' W'+(x>3680?' · te zwaar':'')+'</span></div>').join('')+'</div><div class="chips">'+s[3].map((a,i)=>'<button data-a="g:'+i+'">'+esc(a[0])+' <small>'+a[1]+' W</small><em>groep '+(T.as[i]+1)+'</em></button>').join('')+'</div><p class="hint">Tik op een apparaat om het naar de volgende groep te verplaatsen.</p><button class="go" data-a="gok"'+(ok?'':' disabled')+'>Schakel de groepen in</button>';}
+  return h+'</div>';
+}
+function mis(k){T.err++;T.mis=k;render();setTimeout(()=>{if(T&&T.mis===k){T.mis=null;if(view==='task')render();}},450);}
+function taskAct(a,v){
+  v=+v;
+  if(a==='k'){const o=T.opts[v];if(o.ok)return klaar(T.err===0,o.w);T.tried[v]=1;T.err++;render();}
+  if(a==='v'){if(v===T.pos){T.pos++;if(T.pos===T.spec[2].length)return klaar(T.err===0);render();}else mis(v);}
+  if(a==='pl'){T.sel=v;render();}
+  if(a==='pr'){if(T.sel==null)return;if(T.sel===v){T.done[v]=1;T.sel=null;if(Object.keys(T.done).length===T.spec[2].length)return klaar(T.err===0);render();}else mis(v);}
+  if(a==='b'){const b=T.b,c=b.cells[v];if(c.vast)return;c.m=rot(c.m);c.k++;b.zet++;flow(b);render();if(b.win)setTimeout(()=>{if(T&&T.b===b)klaar(!T.hint&&b.zet<=b.min+5);},550);}
+  if(a==='bh'){const b=T.b,i=b.cells.findIndex(c=>c.p&&c.m!==c.s);if(i<0)return;const c=b.cells[i];while(c.m!==c.s){c.m=rot(c.m);c.k++;}c.vast=1;T.hint=1;flow(b);render();if(b.win)setTimeout(()=>{if(T&&T.b===b)klaar(false);},550);return;}
+  if(a==='g'){T.as[v]=(T.as[v]+1)%T.spec[2];T.zet++;render();}
+  if(a==='gok')klaar(T.zet<=T.spec[3].length+3);
+}
+function klaar(vak,uitleg){
+  const st0=stageOf(S),kid=T.stor?null:T.u;let x='';
+  if(T.stor){const so=STOR.find(x=>x.id===T.stor);S.stor=S.stor.filter(i=>i!==T.stor);S.opgelost++;S.dd=Math.max(0,S.dd-1);S.mat+=2;if(vak)S.vak++;
+    res={vak:vak,t:so.ramp?'Opgelost':'Storing verholpen',g:(uitleg?uitleg+' ':'')+'Alles werkt weer. Je buren zagen het en brachten 🧱 2 materiaal.'};
+    if(so.voork&&so.als&&so.als(S)){const u=BYID[so.voork];x+='<div class="vraag"><b>Voorkom het</b>Zolang dit niet geregeld is, kan het opnieuw gebeuren.<button class="lnk blok" data-a="open:'+u.id+'">'+u.i+' Naar '+u.n+'</button></div>';}}
+  else{const u=BYID[T.u],L=u.L[T.lv],s=soort(u);S.mat-=L.c[0];S.geld-=L.c[1];S.dd-=L.c[2];S.up[T.u]=T.lv+1;let terug=0;
+    if(vak){S.vak++;terug=Math.round(L.c[1]*.15);S.geld+=terug;}
+    res={vak:vak,terug:terug,t:L.n,q:L.q,g:(uitleg?uitleg+' ':'')+(!L.w?'Hiermee worden nieuwe upgrades mogelijk.':s==='m'?'♥ Je bewoner voelt zich beter thuis.':'✚ Dit is goed voor de gezondheid van je bewoner.')};
+    if(u.inn&&!G.open){G.open=true;}if(!u.inn&&G.open&&u.cat!=='a')G.open=false;
+  }
+  if(!S.wens&&wensOk(S)){const c=CHARS[S.ch];S.wens=true;S.geld+=150;S.mat+=8;x+='<div class="vraag droomok"><b>★ Droomwens vervuld</b>'+esc(c.droom.t)+'. '+c.n+' is dolblij: ♥ +12, € 150 en 🧱 8.</div>';banner('★ Droomwens vervuld',c.droom.t);}
+  const st1=stageOf(S);if(st1>st0){x+='<div class="vraag"><b>Je '+STNAAM[st0]+' is een '+STNAAM[st1]+' geworden</b>Er is meer ruimte om te wonen en te bouwen.</div>';G.open=false;banner('Je '+STNAAM[st0]+' wordt een '+STNAAM[st1],'Kijk hoe je thuis groeit');cg.dist=HD[st1].dist+6;cg.yaw+=1.2;setTimeout(()=>{cg.dist=HD[st1].dist;},2600);}
+  /* hoofdstukken */
+  let nb=null;while(S.hfd<HFD.length&&HFD[S.hfd].ok(S)){const h=HFD[S.hfd];S.geld+=h.b[0];S.mat+=h.b[1];if(h.b[0])x+='<div class="vraag"><b>Hoofdstuk '+(S.hfd+1)+' afgerond</b>De buurt bedankt je: € '+h.b[0]+' en 🧱 '+h.b[1]+'.</div>';S.hfd++;nb=S.hfd;}
+  if(nb!=null&&nb<HFD.length)banner('Hoofdstuk '+(nb+1)+' · '+HFD[nb].n,HFD[nb].d);
+  res.x=x;T=null;view='res';tutEv('klaar');
+  if(S.hfd>=HFD.length&&!S.einde){S.einde=true;view='einde';banner('Thuishaven','Van hutje naar villa');}
+  camDoel();if(kid&&stageOf(S)===st0&&view!=='einde')toon(kid,res.t);feest();dirty=true;bewaar();render();
+}
+function feest(){if(G.mark&&tClock-G.mark.t<.5){}else cg.yaw+=.35;const D=HD[stageOf(S)],cs=['#FF8A65','#1f9aa0','#f2b632','#ffffff','#8e6fd1'];G.conf=[];const m=G.mark&&tClock-G.mark.t<.5?G.mark.p:null;for(let i=0;i<46;i++)G.conf.push({t:tClock,x:m?m[0]+(Math.random()-.5):(Math.random()-.5)*D.w,y:m?m[1]:D.h*(G.open?.3:1),z:m?m[2]+(Math.random()-.5):(Math.random()-.5)*D.d,vx:(Math.random()-.5)*7,vy:5+Math.random()*4,vz:(Math.random()-.5)*7,c:cs[i%5]});}
+function camDoel(){const D=HD[stageOf(S)];cg.dist=G.open?D.dist*.8:D.dist;cg.ty=G.open?.6:D.ty;cg.pitch=G.open?.72:.3;cg.tx=0;cg.tz=G.open?0:1;}
+function banner(t,s){bq.push([t,s]);if(!bBusy)volgB();}
+function volgB(){const b=bq.shift();if(!b){bBusy=false;return;}bBusy=true;const e=$('banner');e.innerHTML='<b>'+esc(b[0])+'</b><span>'+esc(b[1])+'</span>';$('stage').classList.add('cine');setTimeout(()=>{$('stage').classList.remove('cine');setTimeout(volgB,600);},3400);}
+
+/* ---------- acties ---------- */
+function slaap(){
+  const sum=[],kw=verbruik(),op=prop('opwekking','opw'),net=kw-op;
+  S.dag++;S.dd=4;
+  if(kw||op){const e=net>0?-net*2:Math.round(-net);S.geld=Math.max(0,S.geld+e);sum.push('⚡ Verbruik '+kw+' kWh'+(op?', eigen opwekking '+op+' kWh':'')+': '+(e<0?'€ '+(-e)+' energiekosten':e>0?'€ '+e+' verdiend met teruglevering':'precies in balans'));}
+
+  sum.push(lv('slaapkamer')>=1&&!condens()?'🛏️ '+CHARS[S.ch].n+' heeft goed geslapen':condens()?'💧 Benauwde nacht: de vochtige lucht kan nergens heen':'🛏️ De nacht op het matras was kort');
+  {const n0=S.raap.length;spawnRaap(3);if(S.raap.length>n0)sum.push('🧱 Er ligt nieuw materiaal op je erf. Tik erop om het te rapen');if(lv('buurthuis')){spawnRaap(3);sum.push('🤝 Dank voor het buurthuis: de buren legden extra materiaal op je erf');}}
+  if(lv('laadplek')||lv('buurtwater'))sum.push('🤝 Dank voor '+(lv('buurtwater')?'de wateropvang':'de laadplek')+': klussen in de buurt leveren nu € '+loon()+' op');
+  if(S.stor.length)sum.push('🔧 Er wacht nog een storing op je');
+  let nw=null;
+  if(!S.stor.length&&S.dag>=3&&S.tut>=99){
+    const rp=STOR.filter(s=>s.ramp&&s.als(S)&&!((S.cool[s.id]||0)>S.dag));
+    if(rp.length&&Math.random()<.42)nw=rp[Math.floor(Math.random()*rp.length)];
+    else if(S.hfd>=5){const kans=S.opgelost<2?1:[.4,.22,.1][Math.min(2,lv('onderhoud'))],pool=STOR.filter(s=>!s.ramp&&Object.keys(s.r).every(k=>lv(k)>=s.r[k])&&!((S.cool[s.id]||0)>S.dag));
+      if(pool.length&&Math.random()<kans)nw=pool[Math.floor(Math.random()*pool.length)];}
+  }
+  if(nw){S.stor.push(nw.id);S.cool[nw.id]=S.dag+4;if(nw.geld){S.geld=Math.max(0,S.geld-nw.geld);}sum.push('<b class="rood">'+nw.i+' '+nw.n+'</b>');}
+  G.open=false;camDoel();cg.dist+=5;nacht=sum;todG=Math.floor(todG)+1.33;view='nacht';dirty=true;bewaar();render();
+}
+const BLOK=['werk','zoek','koop','slaap','open','start','tab'];
+function act(a,v){
+  if(urgent()&&BLOK.indexOf(a)>=0){flits('Los eerst het probleem op');return;}
+  if(!tutMag(a,v)){tutWiebel();return;}
+  if(a==='tab'){tab=v;render();}
+  else if(a==='open'){sel=v;tab=BYID[v].cat;view='detail';render();tutEv('open:'+v);}
+  else if(a==='menu'){const vn=view==='nacht';if(vn)camDoel();view='menu';wis=false;render();tutEv('menu');if(vn&&urgent())alarm();}
+  else if(a==='terug'){const st=T&&T.stor;T=null;view=sel&&!st?'detail':'menu';render();}
+  else if(a==='start'){if(kan(sel)!=='ja')return;const u=BYID[sel],l=lv(sel);startTask(u.L[l].t,{u:sel,lv:l,titel:u.i+' '+u.L[l].n});tutEv('start');}
+  else if(a==='stor'){const s=STOR.find(x=>x.id===v);sel=null;$('alarm').classList.remove('on');startTask(s.t,{stor:v,titel:s.i+' '+s.n});}
+  else if(a==='werk'){const l=loon();S.dd--;S.geld+=l;flits('+ € '+l);
+    const h=BUURT[Math.floor(Math.random()*5)],q=xf(h[0],0,h[1],0,h[2])(.9,0,2.7),p=G.p;G.werk={until:tClock+3.6};p.x=q[0];p.z=q[2];p.tx=p.x;p.tz=p.z;p.ry=h[2]+Math.PI;p.q=[];G.open=false;dirty=true;
+    clearTimeout(camT);G.mark=null;$('nieuw').textContent=CHARS[S.ch].n+' '+BUURTKLUS[Math.floor(Math.random()*BUURTKLUS.length)]+' bij de buren';G.lab={p:[q[0],2.6,q[2]],until:tClock+3.6};
+    Object.assign(cg,{tx:q[0],ty:1,tz:q[2],dist:13,pitch:.34});na();tutEv('werk');}
+  else if(a==='zoek'){S.dd--;S.mat+=4+stageOf(S)*2;S.verzameld++;flits('+ 🧱 '+(4+stageOf(S)*2));dirty=true;na();tutEv('zoek');}
+  else if(a==='koop'){S.geld-=30;S.mat+=5;flits('+ 🧱 5');na();tutEv('koop');}
+  else if(a==='slaap'){slaap();tutEv('slaap');}
+  else if(a==='wis'){wis=true;render();}else if(a==='wisnee'){wis=false;render();}
+  else if(a==='wisja'){try{localStorage.removeItem(KEY);}catch(e){}location.reload();}
+  else taskAct(a,v);
+}
+function na(){todDag();bewaar();render();}
+function todDag(){todG=Math.floor(todG)+[.72,.62,.52,.42,.33][S.dd];}
+function flits(t){const e=$('flits');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');}
+
+/* ---------- alarm ---------- */
+function alarm(){const s=STOR.find(x=>x.id===S.stor[0]);if(!s)return;const e=$('alarm');e.innerHTML='<div class="ai">'+s.i+'</div><b>'+esc(s.n)+'</b><span>Los dit eerst op</span>';e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
+  const D=HD[stageOf(S)];Object.assign(cg,{tx:0,ty:1,tz:1,dist:D.dist*.85,pitch:.28});cg.yaw+=.5;}
+/* ---------- tutorial dag 1 ---------- */
+const TUT=[
+ {ev:'pak',t:'Je erf ligt vol stormhout. Tik op een plank, stam of kist: je bewoner raapt het op.',d3:1},
+ {ev:'werk',sel:'[data-a="werk"]',t:'Klussen: help de buren en verdien geld. Elke actie kost één ☀ dagdeel.'},
+ {ev:'koop',sel:'[data-a="koop"]',t:'Bouwmarkt: koop materiaal met je geld.'},
+ {ev:'zoek',sel:'[data-a="zoek"]',t:'Materiaal: haal zelf een flinke stapel. Ook dat kost een ☀.'},
+ {ev:'open:onderdak',sel:'.card[data-a="open:onderdak"]',alt:'[data-a="tab:f"]',t:'Je hutje heeft nog geen goede deur. Tik op Onderdak.'},
+ {ev:'start',sel:'[data-a="start"]',t:'Hier zie je wat de klus kost en oplevert. Start de klus.'},
+ {ev:'klaar',t:'Tik de stappen van de klus aan in de goede volgorde. Een fout kost niets, probeer gerust.'},
+ {ev:'menu',sel:'.res .go',t:'Gelukt! Kijk in de 3D-wereld naar je nieuwe deur. Tik op Verder.'},
+ {ev:'slaap',sel:'[data-a="slaap"]',t:'Je dag zit erop. Sluit de dag af: je bewoner slaapt en morgen heb je weer 4 ☀.'},
+ {ev:'menu',sel:'.res .go',t:'Goedemorgen! Nu ben jij aan zet. Maak hoofdstuk 1 af: het dak moet nog dicht.'}];
+const tutAan=()=>S&&mode==='spel'&&S.tut<TUT.length;
+function tutMag(a,v){if(!tutAan())return true;const ev=TUT[S.tut].ev;if(['menu','terug','k','v','pl','pr','b','bh','g','gok','wis','wisnee','wisja','tutskip'].indexOf(a)>=0)return true;
+  if(a==='tab')return ev.indexOf('open:')===0&&v==='f';const k=a==='open'?'open:'+v:a;return k===ev;}
+function tutWiebel(){const e=$('coach');e.classList.remove('wiebel');void e.offsetWidth;e.classList.add('wiebel');}
+function tutEv(n){if(!tutAan())return;if(TUT[S.tut].ev===n){S.tut++;bewaar();tutPlaats(true);}}
+let tutEl=null;
+function tutPlaats(nieuwe){
+  const co=$('coach'),pj=$('tpijl');
+  if(!tutAan()){co.style.display='none';pj.style.display='none';if(tutEl){tutEl.classList.remove('tut');tutEl=null;}return;}
+  const st=TUT[S.tut];let el=st.sel?document.querySelector(st.sel):null;let txt=st.t;
+  if(!el&&st.alt){el=document.querySelector(st.alt);if(el)txt='Open eerst het tabblad Fysiek.';}
+  if(tutEl!==el){if(tutEl)tutEl.classList.remove('tut');if(el){el.classList.add('tut');if(nieuwe&&el.scrollIntoView)try{el.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}}tutEl=el;}
+  const tx=co.querySelector('p');if(tx.textContent!==txt)tx.textContent=txt;$('tstap').textContent=(S.tut+1)+' / '+TUT.length;
+  co.style.display='block';const W=window.innerWidth,Hh=window.innerHeight,cw=co.offsetWidth,ch=co.offsetHeight;let x,y,pos='';
+  if(el){const r=el.getBoundingClientRect();x=r.left+r.width/2-cw/2;if(r.top>ch+24){y=r.top-ch-14;pos='boven';}else{y=r.bottom+14;pos='onder';}co.style.setProperty('--px',Math.max(14,Math.min(cw-14,r.left+r.width/2-Math.max(8,Math.min(W-cw-8,x))))+'px');}
+  else{const sr=$('stage').getBoundingClientRect();x=sr.left+sr.width/2-cw/2;y=sr.top+(sr.height<300?8:56);pos='';}
+  co.className=pos+(co.classList.contains('wiebel')?' wiebel':'');co.style.left=Math.max(8,Math.min(W-cw-8,x))+'px';co.style.top=Math.max(8,Math.min(Hh-ch-8,y))+'px';
+  if(st.d3&&S.raap.length&&!G.p.q.length){let best=null,bd=1e9;S.raap.forEach(o=>{const d=Math.hypot(o.x-G.p.x,o.z-G.p.z);if(d<bd){bd=d;best=o;}});const q=R.project([best.x,.95+Math.abs(Math.sin(tClock*4))*.25,best.z]),sr=$('stage').getBoundingClientRect();if(q){pj.style.display='block';pj.style.transform='translate('+(q[0]+sr.left-14)+'px,'+(q[1]+sr.top-34)+'px)';}else pj.style.display='none';}
+  else pj.style.display='none';
+}
+/* ---------- start, camera, lus ---------- */
+function kies(i){S=nieuw(i);spawnRaap(6,1);begin(true);}
+function begin(vers){
+  mode='spel';$('start').classList.add('weg');$('app').classList.remove('intro');$('ui').classList.remove('weg');G.p.vis=true;
+  const D=HD[stageOf(S)];Object.assign(cg,{yaw:.75,pitch:.3,dist:D.dist,tx:0,ty:D.ty,tz:1});todDag();dirty=true;view='menu';tab=S.hfd<1?'f':tab;render();
+  if(vers)banner('Hoofdstuk 1 · '+HFD[0].n,HFD[0].d);bewaar();if(!vers&&urgent())alarm();
+}
+function bubble(){
+  if(S.stor.length)return STOR.find(x=>x.id===S.stor[0]).i;if(condens())return'💧';if(lv('onderdak')<2)return'🌧️';if(!lv('verlichting'))return'💡';if(lv('water')<2)return'🚰';if(!lv('verwarming'))return'🥶';if(!S.wens)return CHARS[S.ch].e;return'😊';
+}
+function frame(ms){
+  const t=ms/1000,dt=Math.min(.05,t-tClock||0);tClock=t;
+  if(mode==='intro'){cg.yaw+=dt*.06;}
+  const k=1-Math.pow(.02,dt);for(const a of ['yaw','pitch','dist','tx','ty','tz'])cam[a]+=(cg[a]-cam[a])*k;
+  if(tod<todG)tod=Math.min(todG,tod+dt*Math.max(.17,(todG-tod)*1.1));
+  const tg=mode==='intro'?1:0;G.rain+=(tg-G.rain)*Math.min(1,dt*.8);G.storm=G.rain;
+  if(S&&mode==='spel'){
+    const p=G.p,D=HD[stageOf(S)],env0=(tod%1);p.vis=(!G.open||!!G.werk)&&env0>.27&&env0<.78&&view!=='nacht';
+    if(G.werk){p.walk=false;p.work=true;if(t>G.werk.until){G.werk=null;p.work=false;p.x=1.5;p.z=D.d/2+2.2;p.tx=p.x;p.tz=p.z;camDoel();}}
+    else{let spd=1.25;
+      if(p.q.length){const r=S.raap.find(o=>o.id===p.q[0]);if(!r)p.q.shift();else{p.tx=r.x;p.tz=r.z;spd=4.4;p.wait=0;if(!p.vis||Math.hypot(r.x-p.x,r.z-p.z)<.6){pak(r);p.q.shift();p.wait=.3;}}}
+      if(p.wait>0){p.wait-=dt;p.walk=false;}else{const dx=p.tx-p.x,dz=p.tz-p.z,l=Math.hypot(dx,dz);
+        if(l<.12){p.walk=false;p.wait=1.5+Math.random()*3;p.tx=(Math.random()-.5)*(D.w+5);p.tz=D.d/2+1.2+Math.random()*6;}
+        else{p.walk=true;let da=Math.atan2(dx,dz)-p.ry;da=Math.atan2(Math.sin(da),Math.cos(da));p.ry+=da*Math.min(1,dt*10);p.x+=dx/l*dt*spd;p.z+=dz/l*dt*spd;p.ph+=dt*(spd>2?12:6.5);}}}
+    {const z=G.z;z.vis=p.vis&&!G.werk&&!!CHARS[S.ch].zus;const ax=p.x-Math.sin(p.ry)*.9+Math.cos(p.ry)*.8,az=p.z-Math.cos(p.ry)*.9-Math.sin(p.ry)*.8,dx=ax-z.x,dz=az-z.z,l=Math.hypot(dx,dz);
+      if(l>6){z.x=ax;z.z=az;}else if(l>.25){const sp=Math.min(5,1.1+l*1.4);z.walk=true;let da=Math.atan2(dx,dz)-z.ry;da=Math.atan2(Math.sin(da),Math.cos(da));z.ry+=da*Math.min(1,dt*8);z.x+=dx/l*dt*sp;z.z+=dz/l*dt*sp;z.ph+=dt*sp*7;}else{z.walk=false;let da=p.ry-z.ry;da=Math.atan2(Math.sin(da),Math.cos(da));z.ry+=da*Math.min(1,dt*3);}}
+    if(dirty){R.setStatic(buildStatic(S,G.open));dirty=false;}
+  }
+  const env=envOf(tod,G.storm);
+  R.draw(buildDynamic(S||INTRO,G,t),cam,env,t);
+  const bu=$('bub'),at=(e,q,ox,oy)=>{if(q){e.style.display='block';e.style.transform='translate('+(q[0]+ox)+'px,'+(q[1]+oy)+'px)';}else e.style.display='none';};
+  if(S&&G.p.vis&&mode==='spel'){const z=G.zeg&&t<G.zeg.until?G.zeg.t:null,e=z||(G.werk?'🔧':G.p.q.length?'🧱':bubble());if(bu.textContent!==e){bu.textContent=e;bu.className=z?'tekst':'';}at(bu,R.project([G.p.x,2.05,G.p.z]),z?-20:-18,z?-44:-40);}else bu.style.display='none';
+  const nw=$('nieuw'),lb=G.mark&&t-G.mark.t<5?[G.mark.p[0],G.mark.p[1]+1.9,G.mark.p[2]]:G.lab&&t<G.lab.until?G.lab.p:null;
+  if(lb&&mode==='spel')at(nw,R.project(lb),0,0);else nw.style.display='none';
+  if(S)tutPlaats(false);
+  requestAnimationFrame(frame);
+}
+const INTRO=nieuw(0);
+function init(){
+  R=new Renderer($('gl'));
+  if(!R.ok){$('gl').insertAdjacentHTML('afterend','<p class="nogl">Dit apparaat ondersteunt geen 3D-weergave (WebGL). Open het spel in een recente browser.</p>');}
+  R.setStatic(buildStatic(INTRO,false));
+  $('chars').innerHTML=CHARS.map((c,i)=>'<button data-c="'+i+'"><span class="av" style="background:'+c.c+'">'+c.e+'</span><b>'+c.n+'</b><em>'+c.wens+'</em><small>'+c.kar+'</small></button>').join('');
+  const old=laad();if(old){$('verder').hidden=false;$('verder').onclick=()=>{S=old;begin(false);};}
+  $('begin').onclick=()=>{$('s1').hidden=true;$('s2').hidden=false;};
+  let gekozen=0;
+  $('chars').onclick=e=>{const b=e.target.closest('button');if(!b)return;gekozen=+b.dataset.c;const c=CHARS[gekozen];$('s2').hidden=true;$('s3').hidden=false;$('wie').innerHTML='<b>'+c.n+'</b> '+c.wens+'.<br><span class="drw">★ Droomwens: '+c.droom.t+'</span>';};
+  $('go').onclick=()=>kies(gekozen);
+
+  $('panel').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const i=b.dataset.a.indexOf(':');i<0?act(b.dataset.a):act(b.dataset.a.slice(0,i),b.dataset.a.slice(i+1));};
+  $('tskip').onclick=()=>{S.tut=99;bewaar();tutPlaats(false);};
+  $('kijk').onclick=()=>{G.open=!G.open;clearTimeout(camT);camDoel();dirty=true;render();};
+  /* camera: slepen, zoomen */
+  const cv=$('gl'),pt={};let pd=0,dn=null;
+  const tik=(x,y)=>{if(mode!=='spel'||!S||G.werk)return;const r=cv.getBoundingClientRect();x-=r.left;y-=r.top;let best=null,bd=55;
+    S.raap.forEach(o=>{[.05,.3,.55].forEach(hh=>{const q=R.project([o.x,hh,o.z]);if(q){const d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;best=o;}}});});
+    if(best){if(G.p.q.indexOf(best.id)<0)G.p.q.push(best.id);return;}
+    const q=G.p.vis&&R.project([G.p.x,1.1,G.p.z]);if(q&&Math.hypot(q[0]-x,q[1]-y)<46)G.zeg={t:zegIets(),until:tClock+3.5};};
+  cv.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY,performance.now()];pt[e.pointerId]=[e.clientX,e.clientY];try{cv.setPointerCapture(e.pointerId);}catch(x){}});
+  cv.addEventListener('pointermove',e=>{const p=pt[e.pointerId];if(!p)return;const ids=Object.keys(pt);
+    if(ids.length===1){cg.yaw-=(e.clientX-p[0])*.008;cg.pitch=Math.max(.12,Math.min(1.3,cg.pitch+(e.clientY-p[1])*.006));}
+    pt[e.pointerId]=[e.clientX,e.clientY];
+    if(ids.length===2){const a=pt[ids[0]],b=pt[ids[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)cg.dist=Math.max(7,Math.min(60,cg.dist*pd/d));pd=d;}});
+  const up=e=>{if(dn&&e.type==='pointerup'&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<8&&performance.now()-dn[2]<500)tik(e.clientX,e.clientY);dn=null;delete pt[e.pointerId];pd=0;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{e.preventDefault();cg.dist=Math.max(7,Math.min(60,cg.dist*(e.deltaY>0?1.1:.9)));},{passive:false});
+  requestAnimationFrame(frame);
+}
+init();
+
+</script>
+</body>
+</html>
