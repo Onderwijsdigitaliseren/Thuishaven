@@ -106,6 +106,15 @@ h2{font:800 22px var(--disp);margin:6px 0 8px}h3{font:800 17px/1.3 var(--disp);m
 .lnk.blok{display:block;margin:8px 0 0;padding:0;text-align:left}
 .tut{position:relative;z-index:4;animation:tutp 1.1s infinite!important;outline:3px solid var(--coral)!important;outline-offset:2px}
 @keyframes tutp{0%,100%{transform:scale(1)}50%{transform:scale(1.06);box-shadow:0 0 0 8px rgba(255,138,101,.35)}}
+#win{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:16px;background:rgba(7,13,26,.55);backdrop-filter:blur(2px)}
+#win.on{display:grid;animation:pop .5s}
+#win .wk{background:var(--paper);border-radius:22px;max-width:460px;width:100%;padding:22px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4);border-top:6px solid var(--coral);max-height:92vh;overflow:auto}
+#win h2{font-size:clamp(30px,6vw,42px);margin:6px 0 10px}
+#win .wst{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}#win .wst span{background:#fff;border-radius:999px;padding:6px 12px;font-size:14px}
+#win p{line-height:1.5;font-size:15.5px;margin-bottom:6px}#win .tal{font-weight:700;color:#12777b;font-size:16.5px}
+#win .url{font-size:12px;color:var(--mut);word-break:break-all}
+a.go.link{text-decoration:none;color:var(--navy)}
+.go.alt{background:#fff;border:2px solid var(--line);color:var(--ink)}
 #coach{position:fixed;z-index:20;pointer-events:none;display:none;max-width:290px;background:var(--navy);color:#fff;border-radius:14px;padding:11px 13px 9px;box-shadow:0 10px 26px rgba(0,0,0,.35);font-size:14.5px;line-height:1.4;--px:50%}
 #coach p{margin:0 0 6px}
 #coach .rij{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:#b9c6da}
@@ -219,6 +228,7 @@ h2{font:800 22px var(--disp);margin:6px 0 8px}h3{font:800 17px/1.3 var(--disp);m
   <div id="panel"></div>
 <div id="coach"><p></p><div class="rij"><span class="nav"><button id="tterug" aria-label="Vorige stap">◀</button><span id="tstap"></span><button id="tvooruit" aria-label="Volgende stap">▶</button></span><button id="tskip">Uitleg overslaan</button></div></div>
 <div id="tpijl">▼</div>
+<div id="win" role="dialog" aria-label="Gewonnen"></div>
 </div>
 <script>
 "use strict";
@@ -603,7 +613,7 @@ const HFD=[
 {n:'Een kamer die bij iemand past',d:'Maak de wens van je bewoner waar.',doel:'★ Maak de droomwens van je bewoner waar',ids:'wens',ok:s=>wensOk(s),b:[120,8]},
 {n:'Alles werkt. Blijft dat zo?',d:'Een installatie vraagt aandacht, ook na de aanleg.',doel:'Onderhoudskalender gemaakt en 2 storingen opgelost',ids:['onderhoud'],ok:s=>s.up.onderhoud>=1&&s.opgelost>=2,b:[150,8]},
 {n:'Samen sterker',d:'De buurt heeft na de storm ook hulp nodig.',doel:'Drie buurtprojecten klaar',ids:['laadplek','buurtwater','buurthuis','opwekking','hemelwater'],ok:s=>(s.up.internet||0)>=0&&s.up.laadplek>=1&&s.up.buurtwater>=1&&s.up.buurthuis>=1,b:[200,10]},
-{n:'Van hutje naar villa',d:'Bouw door tot je huis een villa is.',doel:'Je huis is een villa',ok:s=>stageOf(s)>=3,b:[0,0]}
+{n:'Een gezond thuis',d:'Bouw door tot je bewoner gezond en gelukkig is.',doel:'Haal ✚ 90 jaar en ♥ 80%',ok:s=>winOk(),b:[0,0]}
 ];
 function wensOk(s){const d=CHARS[s.ch].doel;return Object.keys(d).every(k=>(s.up[k]||0)>=d[k]);}
 function totaal(s){let t=0;for(const u of UP)t+=s.up[u.id]||0;return t;}
@@ -895,7 +905,10 @@ function groepen(){let g=0;UP.forEach(u=>g+=prop(u.id,'g'));return g;}
 function verbruik(){let k=0;UP.forEach(u=>k+=prop(u.id,'kw'));return k;}
 function soort(u){return u.soort||(u.cat==='a'?'':u.cat==='b'?'m':u.cat);}
 function mentaal(){let m=0,mx=0;UP.forEach(u=>{if(soort(u)==='m')u.L.forEach((L,i)=>{mx+=L.w;if(i<lv(u.id))m+=L.w;});});m+=S.wens?12:0;mx+=12;m-=S.stor.length*2;return Math.max(0,Math.min(100,Math.round(m/mx*100)));}
-function jaren(){let f=0;UP.forEach(u=>{if(soort(u)==='f')for(let i=0;i<lv(u.id);i++)f+=u.L[i].w;});return 55+f*.8-(condens()?2:0);}
+let FMAX=0;UP.forEach(u=>{if(soort(u)==='f')u.L.forEach(L=>FMAX+=L.w);});
+function jaren(){let f=0;UP.forEach(u=>{if(soort(u)==='f')for(let i=0;i<lv(u.id);i++)f+=u.L[i].w;});return Math.round((55+f/FMAX*40-(condens()?2:0))*10)/10;}
+const WIN_J=90,WIN_M=80;
+function winOk(){return jaren()>=WIN_J&&mentaal()>=WIN_M;}
 const condens=()=>lv('onderdak')>=3&&lv('ventilatie')<2;
 function loon(){return 30+4*totaal(S)+15*lv('laadplek')+25*lv('buurtwater');}
 const isDroom=(id,l)=>{const d=CHARS[S.ch].droom;return d.id===id&&d.l===l+1;};
@@ -911,7 +924,7 @@ function kan(id){const L=BYID[id].L[lv(id)];if(!L)return'max';if(!eisen(id).ever
 /* ---------- beeld bijwerken ---------- */
 function hud(){
   const m=mentaal(),j=jaren();$('bm').style.width=m+'%';$('tm').textContent=m+'%';
-  $('bf').style.width=Math.min(100,(j-55)/38*100)+'%';$('tf').textContent=Math.round(j)+' jaar';
+  $('bf').style.width=Math.min(100,(j-55)/40*100)+'%';$('tf').textContent=Math.round(j)+' jaar';
   $('tg').textContent='€ '+S.geld;$('tmat').textContent='🧱 '+S.mat;$('tdd').innerHTML='☀'.repeat(S.dd)+'<i>'+'☀'.repeat(4-S.dd)+'</i>';$('tdag').textContent='Dag '+S.dag;
   const h=HFD[Math.min(S.hfd,HFD.length-1)];$('doel').innerHTML=S.hfd>=HFD.length?'<b>Vrij bouwen</b> · Maak je thuishaven af zoals jij wilt':'<b>Hoofdstuk '+(S.hfd+1)+' · '+h.n+'</b> · '+h.doel;
   $('kijk').textContent=G.open?'🏠 Dak erop':'👁 Kijk binnen';
@@ -953,7 +966,7 @@ function render(){
   }else if(view==='nacht'){
     h+='<div class="res"><div class="stamp n">🌙 Nacht '+(S.dag-1)+'</div><h2>Goedemorgen. Dag '+S.dag+'</h2><ul class="sum">'+nacht.map(x=>'<li>'+x+'</li>').join('')+'</ul><button class="go" data-a="menu">Aan de slag</button></div>';
   }else if(view==='einde'){
-    h+='<div class="res"><div class="stamp">🏡 Thuishaven</div><h2>Van hutje naar villa</h2><p class="lead">In '+S.dag+' dagen bouwde je met '+CHARS[S.ch].n+' een plek om veilig, gezond en thuis te zijn. De buurt bouwde mee.</p><ul class="sum"><li>♥ Mentaal: '+mentaal()+'%</li><li>✚ Levensverwachting: '+Math.round(jaren())+' jaar</li><li>★ Vakwerk: '+S.vak+' klussen</li><li>🔧 Storingen opgelost: '+S.opgelost+'</li></ul><div class="vraag"><b>Wat je hebt ontdekt</b>Een huis is meer dan kamers en apparaten. Bron, leidingen, meterkast en regeling horen bij elkaar. En techniek die past bij de bewoner maakt van een woning een thuis.</div><button class="go" data-a="menu">Verder bouwen</button></div>';
+    h+='<div class="res"><div class="stamp">🏡 Thuishaven</div><h2>Gewonnen!</h2><p class="lead">In '+S.dag+' dagen bouwde je met '+CHARS[S.ch].n+' een plek om veilig, gezond en thuis te zijn. De buurt bouwde mee.</p><ul class="sum"><li>♥ Mentaal: '+mentaal()+'%</li><li>✚ Levensverwachting: '+Math.round(jaren())+' jaar</li><li>★ Vakwerk: '+S.vak+' klussen</li><li>🔧 Storingen opgelost: '+S.opgelost+'</li></ul><div class="vraag"><b>Wat je hebt ontdekt</b>Een huis is meer dan kamers en apparaten. Bron, leidingen, meterkast en regeling horen bij elkaar. En techniek die past bij de bewoner maakt van een woning een thuis.</div><a class="go link" href="'+OPL+'" target="_blank" rel="noopener">Bekijk de opleiding Energie en duurzame installaties</a><button class="go alt" data-a="menu">Verder spelen</button></div>';
   }
   P.innerHTML=h;
 }
@@ -1028,7 +1041,7 @@ function klaar(vak,uitleg){
   let nb=null;while(S.hfd<HFD.length&&HFD[S.hfd].ok(S)){const h=HFD[S.hfd];S.geld+=h.b[0];S.mat+=h.b[1];if(h.b[0])x+='<div class="vraag"><b>Hoofdstuk '+(S.hfd+1)+' afgerond</b>De buurt bedankt je: € '+h.b[0]+' en 🧱 '+h.b[1]+'.</div>';S.hfd++;nb=S.hfd;}
   if(nb!=null&&nb<HFD.length)banner('Hoofdstuk '+(nb+1)+' · '+HFD[nb].n,HFD[nb].d);
   res.x=x;T=null;view='res';tutEv('klaar');
-  if(S.hfd>=HFD.length&&!S.einde){S.einde=true;view='einde';banner('Thuishaven','Van hutje naar villa');}
+  if(S.hfd>=HFD.length&&!S.einde){S.einde=true;view='einde';setTimeout(winScherm,900);}
   camDoel();if(kid&&stageOf(S)===st0&&view!=='einde')toon(kid,res.t);feest();dirty=true;bewaar();render();
 }
 function feest(){if(G.mark&&tClock-G.mark.t<.5){}else cg.yaw+=.35;const D=HD[stageOf(S)],cs=['#FF8A65','#1f9aa0','#f2b632','#ffffff','#8e6fd1'];G.conf=[];const m=G.mark&&tClock-G.mark.t<.5?G.mark.p:null;for(let i=0;i<46;i++)G.conf.push({t:tClock,x:m?m[0]+(Math.random()-.5):(Math.random()-.5)*D.w,y:m?m[1]:D.h*(G.open?.3:1),z:m?m[2]+(Math.random()-.5):(Math.random()-.5)*D.d,vx:(Math.random()-.5)*7,vy:5+Math.random()*4,vz:(Math.random()-.5)*7,c:cs[i%5]});}
@@ -1081,6 +1094,12 @@ function na(){todDag();bewaar();render();}
 function todDag(){todG=Math.floor(todG)+[.72,.62,.52,.42,.33][S.dd];}
 function flits(t){const e=$('flits');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');}
 
+/* ---------- gewonnen ---------- */
+const OPL='https://summa-onderwijs.nl/opleidingen/energie-en-duurzame-installaties-bol/';
+function winScherm(){const c=CHARS[S.ch],w=$('win');
+  w.innerHTML='<div class="wk"><div class="stamp">🏆 Uitgespeeld</div><h2>Gewonnen!</h2><div class="wst"><span>✚ <b>'+Math.round(jaren())+'</b> jaar</span><span>♥ <b>'+mentaal()+'%</b></span><span>📅 <b>'+S.dag+'</b> '+(S.dag===1?'dag':'dagen')+'</span></div><p>'+c.n+' woont gezond, veilig en gelukkig in jouw thuishaven.</p><p class="tal">Wat knap dat je dit hebt uitgespeeld! Je hebt er blijkbaar talent voor. Check de volgende opleiding:</p><a class="go link" href="'+OPL+'" target="_blank" rel="noopener">Energie en duurzame installaties bij Summa</a><p class="url">'+OPL.replace('https://','')+'</p><button class="go alt" id="wverder">Verder spelen</button></div>';
+  w.classList.add('on');$('wverder').onclick=()=>{w.classList.remove('on');};
+  G.open=false;camDoel();cg.dist+=6;feest();setTimeout(feest,1300);setTimeout(feest,2600);}
 /* ---------- alarm ---------- */
 function alarm(){const s=STOR.find(x=>x.id===S.stor[0]);if(!s)return;const e=$('alarm');e.innerHTML='<div class="ai">'+s.i+'</div><b>'+esc(s.n)+'</b><span>Los dit eerst op</span>';e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
   const D=HD[stageOf(S)];Object.assign(cg,{tx:0,ty:1,tz:1,dist:D.dist*.85,pitch:.28});cg.yaw+=.5;}
